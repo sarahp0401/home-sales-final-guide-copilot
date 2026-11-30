@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A data report on home sale prices in 17 college towns, calculated from the College-town home sales dataset.">
+  <meta name="description" content="A data report on home sale prices in 18 college towns, calculated from the College-town home sales dataset.">
   <title>College-town home sales | Price report</title>
   <link rel="icon" href="data:,">
   <style>
@@ -15,9 +15,33 @@
       --card: #fffefa;
       --line: #dfe2d9;
       --green: #286b52;
-      --mint: #a8c9b7;
+      --chart-mean: #286b52;
+      --mint: #7d97a5;
       --orange: #c36a3d;
       --soft-orange: #f4e6da;
+      --badge: #286b52;
+      --answer: #38453f;
+      --leader: #edf3ee;
+      --error-border: #d9a28b;
+      --error-ink: #66351f;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #edf2ee;
+      --muted: #a8b6ae;
+      --paper: #121916;
+      --card: #1c2520;
+      --line: #34423a;
+      --green: #96d4b4;
+      --chart-mean: #65b18b;
+      --mint: #91a7b2;
+      --orange: #f0a379;
+      --soft-orange: #3e2b22;
+      --badge: #286b52;
+      --answer: #d1dbd4;
+      --leader: #263a2e;
+      --error-border: #99654b;
+      --error-ink: #f0c2a6;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -30,21 +54,26 @@
     }
     .page { max-width: 1180px; margin: 0 auto; padding: 40px 28px 64px; }
     .masthead { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .masthead-actions { display: flex; align-items: center; gap: 18px; }
     .brand { font-size: .78rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; color: var(--green); }
     .edition { color: var(--muted); font-size: .82rem; }
+    .theme-toggle { display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--green); }
+    .theme-toggle:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    .theme-icon { display: inline-grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--leader); color: var(--green); font-size: 1rem; line-height: 1; }
     .eyebrow { margin: 45px 0 8px; color: var(--orange); font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
     h1 { max-width: 800px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 6vw, 4.7rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.02; }
     .dek { max-width: 690px; margin: 20px 0 0; color: var(--muted); font-size: 1.1rem; }
     .loading { display: flex; align-items: center; gap: 10px; margin: 28px 0 0; color: var(--muted); font-size: .9rem; }
     .loading::before { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); content: ""; }
     .loading[hidden] { display: none; }
-    .error { margin: 26px 0 0; padding: 16px 18px; border: 1px solid #d9a28b; border-radius: 8px; background: var(--soft-orange); color: #66351f; }
+    .error { margin: 26px 0 0; padding: 16px 18px; border: 1px solid var(--error-border); border-radius: 8px; background: var(--soft-orange); color: var(--error-ink); }
     .report { display: grid; gap: 24px; margin-top: 40px; }
     .section { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 8px 26px rgb(37 52 43 / 4%); }
     .section-head { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; padding: 26px 30px 22px; border-bottom: 1px solid var(--line); }
-    .number { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--green); color: white; font-family: Georgia, serif; font-size: 1.15rem; }
+    .number { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--badge); color: white; font-family: Georgia, serif; font-size: 1.15rem; }
     h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 500; letter-spacing: -.025em; line-height: 1.2; }
-    .answer { max-width: 840px; margin: 11px 0 0; color: #38453f; }
+    .answer { max-width: 840px; margin: 11px 0 0; color: var(--answer); }
     .answer strong { color: var(--ink); }
     .chart-area { padding: 20px 26px 6px; }
     .chart-title { margin: 0 0 12px 6px; color: var(--muted); font-size: .77rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
@@ -53,10 +82,12 @@
     svg.chart text { fill: var(--ink); font-size: 12px; }
     svg.chart .muted { fill: var(--muted); }
     svg.chart .grid { stroke: var(--line); stroke-width: 1; }
-    svg.chart .bar { fill: var(--green); }
+    svg.chart .bar { fill: var(--chart-mean); }
     svg.chart .median-bar { fill: var(--mint); }
-    svg.chart .mean-bar { fill: var(--green); }
+    svg.chart .mean-bar { fill: var(--chart-mean); }
     svg.chart .top-gap { fill: var(--orange); }
+    .legend-mean { color: var(--chart-mean); }
+    .legend-median { color: var(--mint); }
     .chart-note { margin: 9px 6px 0; color: var(--muted); font-size: .82rem; }
     .table-wrap { overflow-x: auto; padding: 12px 26px 25px; }
     table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
@@ -64,14 +95,15 @@
     th:first-child, td:first-child { text-align: left; }
     th { color: var(--muted); font-size: .74rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
     tbody tr:last-child td { border-bottom: 0; }
-    tbody tr.leader { background: #edf3ee; font-weight: 700; }
+    tbody tr.leader { background: var(--leader); font-weight: 700; }
     .source-note { margin-top: 30px; padding: 20px 2px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
     .source-note p { max-width: 910px; margin: 0 0 10px; }
     a { color: var(--green); text-underline-offset: 3px; }
     footer { margin-top: 28px; color: var(--muted); font-size: .78rem; }
     @media (max-width: 650px) {
       .page { padding: 24px 15px 44px; }
-      .masthead { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .masthead { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .masthead-actions { width: 100%; justify-content: space-between; gap: 10px; }
       .eyebrow { margin-top: 32px; }
       .section-head { grid-template-columns: 38px 1fr; gap: 11px; padding: 21px 17px 18px; }
       .number { width: 34px; height: 34px; }
@@ -80,13 +112,28 @@
       th, td { padding: 9px 8px; }
     }
   </style>
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("campustown-theme");
+      const systemPrefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : systemPrefersDark ? "dark" : "light";
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  </script>
 </head>
 <body>
   <div class="page">
     <header>
       <div class="masthead">
         <div class="brand">College-town home sales</div>
-        <div class="edition">A data report · Dataset v1.0 · 2026</div>
+        <div class="masthead-actions">
+          <div class="edition">A data report · Dataset v1.0 · 2026</div>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <span id="theme-icon" class="theme-icon" aria-hidden="true">☾</span>
+            <span id="theme-label">Dark mode</span>
+          </button>
+        </div>
       </div>
       <p class="eyebrow">Home prices across 18 cities</p>
       <h1>What do homes sell for near campus?</h1>
@@ -122,7 +169,7 @@
         <div class="chart-area">
           <p class="chart-title">Mean and median sale price by city · all rows, no price rule</p>
           <div class="chart-scroll"><svg id="q2-chart" class="chart" role="img"></svg></div>
-          <p class="chart-note"><span style="color:#286b52">■ Mean</span> &nbsp; <span style="color:#7b9f89">■ Median</span> &nbsp; Cities are ordered by mean above median, as a percent of the median.</p>
+          <p class="chart-note"><span class="legend-mean">■ Mean</span> &nbsp; <span class="legend-median">■ Median</span> &nbsp; Cities are ordered by mean above median, as a percent of the median.</p>
         </div>
         <div class="table-wrap">
           <table>
@@ -147,6 +194,25 @@
       const number = new Intl.NumberFormat("en-US");
       const pct = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch]);
+
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-label");
+      const themeIcon = document.getElementById("theme-icon");
+      function updateThemeButton() {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        const target = isDark ? "light" : "dark";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", `Switch to ${target} mode`);
+        themeLabel.textContent = `${target[0].toUpperCase()}${target.slice(1)} mode`;
+        themeIcon.textContent = isDark ? "☀" : "☾";
+      }
+      themeToggle.addEventListener("click", () => {
+        const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = theme;
+        try { localStorage.setItem("campustown-theme", theme); } catch { /* The toggle still works if storage is unavailable. */ }
+        updateThemeButton();
+      });
+      updateThemeButton();
 
       function parseCsv(text) {
         const rows = [];
