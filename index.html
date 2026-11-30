@@ -262,7 +262,7 @@
         renderMeanMedianChart(q2);
 
         const leader = q2[0];
-        document.getElementById("q2-answer").innerHTML = `<strong>${escapeHtml(leader.city)}</strong> has the largest mean-to-median gap: its mean of <strong>${money.format(leader.mean)}</strong> is <strong>${pct.format(leader.gapPct)}%</strong> above its median of <strong>${money.format(leader.allMedian)}</strong>. Its average is pulled up by a few extreme sales: <strong>${number.format(leader.overFiveMillion)}</strong> exceed $5 million, and the highest is <strong>${money.format(leader.max)}</strong>. The data description flags prices above $5 million as implausible, so these highs affect the mean much more than the median.`;
+        document.getElementById("q2-answer").innerHTML = `<strong>${escapeHtml(leader.city)}</strong> leads: its mean of <strong>${money.format(leader.mean)}</strong> is <strong>${pct.format(leader.gapPct)}%</strong> above its median of <strong>${money.format(leader.allMedian)}</strong>. The gap is driven by <strong>${number.format(leader.overFiveMillion)}</strong> sales above $5 million, including the highest at <strong>${money.format(leader.max)}</strong>; the data description flags such prices as implausible, and they affect the mean much more than the median.`;
 
         document.getElementById("q2-table").innerHTML = q2.map((d, index) => `<tr${index === 0 ? ' class="leader"' : ""}><td>${escapeHtml(d.city)}</td><td>${money.format(d.mean)}</td><td>${money.format(d.allMedian)}</td><td>+${pct.format(d.gapPct)}%</td></tr>`).join("");
         document.getElementById("loading").hidden = true;
