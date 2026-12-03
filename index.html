@@ -88,6 +88,9 @@
     svg.chart .top-gap { fill: var(--orange); }
     .legend-mean { color: var(--chart-mean); }
     .legend-median { color: var(--mint); }
+    .legend-up { color: var(--up); }
+    .legend-down { color: var(--down); }
+    .legend-stable { color: var(--stable); }
     .chart-note { margin: 9px 6px 0; color: var(--muted); font-size: .82rem; }
     .table-wrap { overflow-x: auto; padding: 12px 26px 25px; }
     table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
@@ -100,6 +103,23 @@
     .source-note p { max-width: 910px; margin: 0 0 10px; }
     a { color: var(--green); text-underline-offset: 3px; }
     footer { margin-top: 28px; color: var(--muted); font-size: .78rem; }
+    html { scroll-behavior: smooth; }
+    .question-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; }
+    .question-nav a { display: inline-flex; min-width: 42px; min-height: 36px; align-items: center; justify-content: center; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: .8rem; font-weight: 700; text-decoration: none; }
+    .question-nav a:hover, .question-nav a:focus-visible { border-color: var(--green); color: var(--green); }
+    .question-nav a:focus-visible, .control:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    .control-panel { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: end; padding: 18px 30px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--card) 88%, var(--paper)); }
+    .control { display: grid; gap: 6px; color: var(--ink); font-size: .84rem; font-weight: 650; }
+    .control input, .control select { min-width: 150px; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+    .control-hint { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: .82rem; }
+    .answer:empty { display: none; }
+    .empty-chart { fill: var(--muted); font-size: 14px; }
+    svg.chart .up { stroke: var(--up); fill: var(--up); }
+    svg.chart .down { stroke: var(--down); fill: var(--down); }
+    svg.chart .stable { stroke: var(--stable); fill: var(--stable); }
+    svg.chart .median-line { stroke: var(--orange); stroke-width: 2; stroke-dasharray: 5 4; }
+    :root { --up: #286b52; --down: #c36a3d; --stable: #7d97a5; }
+    :root[data-theme="dark"] { --up: #83d4a9; --down: #f0a379; --stable: #91a7b2; }
     @media (max-width: 650px) {
       .page { padding: 24px 15px 44px; }
       .masthead { align-items: flex-start; flex-direction: column; gap: 12px; }
@@ -137,13 +157,16 @@
       </div>
       <p class="eyebrow">Home prices across 18 cities</p>
       <h1>What do homes sell for near campus?</h1>
-      <p class="dek">Two views of sale prices in the college-town dataset: a typical price after removing implausible extremes, and the effect of those extremes on the average.</p>
+      <p class="dek">Ten data views of sale prices, time on market, property taxes, and campus proximity across college towns.</p>
+      <nav class="question-nav" aria-label="Jump to a question">
+        <a href="#question-1">Q1</a><a href="#question-2">Q2</a><a href="#question-3">Q3</a><a href="#question-4">Q4</a><a href="#question-5">Q5</a><a href="#question-6">Q6</a><a href="#question-7">Q7</a><a href="#question-8">Q8</a><a href="#question-9">Q9</a><a href="#question-10">Q10</a>
+      </nav>
       <p id="loading" class="loading" role="status">Loading and calculating from the sales data…</p>
       <p id="error" class="error" role="alert" hidden></p>
     </header>
 
     <main id="report" class="report" hidden>
-      <section class="section" aria-labelledby="q1-title">
+      <section id="question-1" class="section" aria-labelledby="q1-title">
         <div class="section-head">
           <div class="number" aria-hidden="true">1</div>
           <div>
@@ -158,7 +181,7 @@
         </div>
       </section>
 
-      <section class="section" aria-labelledby="q2-title">
+      <section id="question-2" class="section" aria-labelledby="q2-title">
         <div class="section-head">
           <div class="number" aria-hidden="true">2</div>
           <div>
@@ -177,6 +200,99 @@
             <tbody id="q2-table"></tbody>
           </table>
         </div>
+      </section>
+
+      <section id="question-3" class="section" aria-labelledby="q3-title">
+        <div class="section-head"><div class="number" aria-hidden="true">3</div><div>
+          <h2 id="q3-title">How do city mean-price ranks change when invalid prices are removed?</h2>
+          <p id="q3-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="chart-area"><p class="chart-title">Mean sale-price rank · lower rank number is higher</p>
+          <div class="chart-scroll"><svg id="q3-chart" class="chart" role="img"></svg></div>
+          <p class="chart-note"><span class="legend-up">■ Moved up</span> &nbsp; <span class="legend-down">■ Moved down</span> &nbsp; <span class="legend-stable">■ Same rank</span></p>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">City</th><th scope="col">Mean, all rows</th><th scope="col">Rank</th><th scope="col">Mean, valid prices</th><th scope="col">Rank</th><th scope="col">Rank change</th></tr></thead><tbody id="q3-table"></tbody></table></div>
+      </section>
+
+      <section id="question-4" class="section" aria-labelledby="q4-title">
+        <div class="section-head"><div class="number" aria-hidden="true">4</div><div>
+          <h2 id="q4-title">Which campus areas saw the biggest price change from 2024 to 2025?</h2>
+          <p id="q4-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="chart-area"><p class="chart-title">Percent change in median valid sale price, 2024 to 2025</p><div class="chart-scroll"><svg id="q4-chart" class="chart" role="img"></svg></div></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Campus area</th><th scope="col">2024 median</th><th scope="col">2025 median</th><th scope="col">Percent change</th></tr></thead><tbody id="q4-table"></tbody></table></div>
+      </section>
+
+      <section id="question-5" class="section" aria-labelledby="q5-title">
+        <div class="section-head"><div class="number" aria-hidden="true">5</div><div>
+          <h2 id="q5-title">Where do listed homes take longest to go under contract?</h2>
+          <p id="q5-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="chart-area"><p class="chart-title">Median days on market by campus area</p><div class="chart-scroll"><svg id="q5-chart" class="chart" role="img"></svg></div></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Campus area</th><th scope="col">Median days</th><th scope="col">Sales with both dates</th></tr></thead><tbody id="q5-table"></tbody></table></div>
+      </section>
+
+      <section id="question-6" class="section" aria-labelledby="q6-title">
+        <div class="section-head"><div class="number" aria-hidden="true">6</div><div>
+          <h2 id="q6-title">How do eligible annual property taxes compare with sale prices?</h2>
+          <p id="q6-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="chart-area"><p class="chart-title">Eligible annual tax total as a share of eligible sale-price total</p><div class="chart-scroll"><svg id="q6-chart" class="chart" role="img"></svg></div>
+          <p class="chart-note">Includes valid-price sales with an annual tax above $0 and below 10% of that sale price.</p></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Campus area</th><th scope="col">Eligible sales</th><th scope="col">Tax total</th><th scope="col">Sale-price total</th><th scope="col">Tax burden</th></tr></thead><tbody id="q6-table"></tbody></table></div>
+      </section>
+
+      <section id="question-7" class="section" aria-labelledby="q7-title">
+        <div class="section-head"><div class="number" aria-hidden="true">7</div><div>
+          <h2 id="q7-title">For a bedroom count, which city has the lowest median sale price?</h2>
+          <p id="q7-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="control-panel"><label class="control" for="q7-beds">Bedrooms exactly
+          <select id="q7-beds" class="control-input"></select>
+        </label><p class="control-hint">Uses valid-price sales with exactly the selected number of bedrooms.</p></div>
+        <div class="chart-area"><p class="chart-title">Median valid sale price by city</p><div class="chart-scroll"><svg id="q7-chart" class="chart" role="img"></svg></div></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">City</th><th scope="col">Median sale price</th><th scope="col">Sales</th></tr></thead><tbody id="q7-table"></tbody></table></div>
+      </section>
+
+      <section id="question-8" class="section" aria-labelledby="q8-title">
+        <div class="section-head"><div class="number" aria-hidden="true">8</div><div>
+          <h2 id="q8-title">Which city has the shortest median days on market in your price range?</h2>
+          <p id="q8-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="control-panel">
+          <label class="control" for="q8-min">Minimum sale price ($)<input id="q8-min" class="control-input" type="number" step="any" value="10000" inputmode="decimal"></label>
+          <label class="control" for="q8-max">Maximum sale price ($)<input id="q8-max" class="control-input" type="number" step="any" value="5000000" inputmode="decimal"></label>
+          <p class="control-hint">Both endpoints are included. Results always remain within the $10,000–$5,000,000 valid-price scope.</p>
+        </div>
+        <div class="chart-area"><p class="chart-title">Median days on market by city</p><div class="chart-scroll"><svg id="q8-chart" class="chart" role="img"></svg></div></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">City</th><th scope="col">Median days</th><th scope="col">Sales used</th></tr></thead><tbody id="q8-table"></tbody></table></div>
+      </section>
+
+      <section id="question-9" class="section" aria-labelledby="q9-title">
+        <div class="section-head"><div class="number" aria-hidden="true">9</div><div>
+          <h2 id="q9-title">How do sale counts vary by month in a city and year?</h2>
+          <p id="q9-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="control-panel">
+          <label class="control" for="q9-city">City<select id="q9-city" class="control-input"></select></label>
+          <label class="control" for="q9-year">Sale year<select id="q9-year" class="control-input"></select></label>
+          <p class="control-hint">Counts include all sale prices. Months with no sales remain visible as zero.</p>
+        </div>
+        <div class="chart-area"><p class="chart-title">Sales by month · all prices</p><div class="chart-scroll"><svg id="q9-chart" class="chart" role="img"></svg></div></div>
+      </section>
+
+      <section id="question-10" class="section" aria-labelledby="q10-title">
+        <div class="section-head"><div class="number" aria-hidden="true">10</div><div>
+          <h2 id="q10-title">How far from campus are homes under your budget?</h2>
+          <p id="q10-answer" class="answer" aria-live="polite"></p>
+        </div></div>
+        <div class="control-panel">
+          <label class="control" for="q10-campus">Campus area<select id="q10-campus" class="control-input"></select></label>
+          <label class="control" for="q10-budget">Maximum budget ($)<input id="q10-budget" class="control-input" type="number" step="any" inputmode="decimal"></label>
+          <label class="control" for="q10-beds">Minimum bedrooms<input id="q10-beds" class="control-input" type="number" step="1" inputmode="numeric"></label>
+          <p class="control-hint">Uses valid-price sales at or below the budget, including its endpoint, with at least the selected bedrooms. Prices above $5,000,000 are never included.</p>
+        </div>
+        <div class="chart-area"><p class="chart-title">Miles to campus for matching sales</p><div class="chart-scroll"><svg id="q10-chart" class="chart" role="img"></svg></div></div>
       </section>
     </main>
 
@@ -288,8 +404,10 @@
         svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
         svg.setAttribute("aria-label", `Bar chart of median valid sale price for ${data.length} cities, from ${money.format(data[data.length - 1].validMedian)} to ${money.format(data[0].validMedian)}.`);
         svg.innerHTML = out.join("");
-        const leader = data[0];
-        document.getElementById("q1-answer").innerHTML = `<strong>${escapeHtml(leader.city)}</strong> has the highest median sale price at <strong>${money.format(leader.validMedian)}</strong> among valid sales.`;
+        const topMedian = data[0].validMedian;
+        const leaders = data.filter((row) => row.validMedian === topMedian);
+        const cityNames = leaders.map((row) => `<strong>${escapeHtml(row.city)}</strong>`).join(", ");
+        document.getElementById("q1-answer").innerHTML = `${cityNames} ${leaders.length === 1 ? "has" : "tie for"} the highest median sale price at <strong>${money.format(topMedian)}</strong> among valid sales.`;
         document.getElementById("q1-note").textContent = `${number.format(validCount)} valid sales out of ${number.format(rowCount)} total rows; valid means $10,000–$5,000,000 inclusive. Bars show all ${number.format(data.length)} cities.`;
       }
 
@@ -319,18 +437,409 @@
         svg.innerHTML = out.join("");
       }
 
-      function renderAll(rows) {
-        const validCount = rows.filter((row) => Number(row.sale_price) >= 10000 && Number(row.sale_price) <= 5000000).length;
-        const groups = aggregate(rows);
+      const money2 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const decimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+      const dayFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const isValidPrice = (row) => row.price >= 10000 && row.price <= 5000000;
+
+      function dateParts(value) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+        if (!match) return null;
+        const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+        const timestamp = Date.UTC(year, month - 1, day);
+        const check = new Date(timestamp);
+        if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+        return { year, month, day, timestamp };
+      }
+
+      function prepareRows(rawRows) {
+        return rawRows.map((row) => {
+          const list = dateParts(row.list_date);
+          const contract = dateParts(row.contract_date);
+          return {
+            ...row,
+            cityKey: `${row.city}, ${row.state}`,
+            price: Number(row.sale_price),
+            bedsValue: row.beds === "" ? NaN : Number(row.beds),
+            tax: row.tax_annual_amount === "" ? NaN : Number(row.tax_annual_amount),
+            miles: row.miles_to_campus === "" ? NaN : Number(row.miles_to_campus),
+            sale: dateParts(row.sale_date),
+            dom: list && contract ? (contract.timestamp - list.timestamp) / 86400000 : null
+          };
+        });
+      }
+
+      function groupBy(rows, keyFn) {
+        const groups = new Map();
+        rows.forEach((row) => {
+          const key = keyFn(row);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(row);
+        });
+        return groups;
+      }
+
+      function mean(values) { return values.reduce((total, value) => total + value, 0) / values.length; }
+      function fmtDay(value) { return `${dayFmt.format(value)} ${Math.abs(value) === 1 ? "day" : "days"}`; }
+      function fmtPercent(value) { return `${value > 0 ? "+" : ""}${pct.format(value)}%`; }
+      function fmtShare(value) { return `${pct.format(value)}%`; }
+      function rankMap(data, accessor) {
+        const sorted = [...data].sort((a, b) => accessor(b) - accessor(a) || a.city.localeCompare(b.city));
+        const ranks = new Map();
+        sorted.forEach((row, index) => ranks.set(row.city, index > 0 && accessor(row) === accessor(sorted[index - 1]) ? ranks.get(sorted[index - 1].city) : index + 1));
+        return ranks;
+      }
+      function svgBase(id, title, description, width, height, contents) {
+        const svg = document.getElementById(id);
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("aria-label", `${title}. ${description}`);
+        svg.innerHTML = `${svgEl("title", {}, title)}${svgEl("desc", {}, description)}${contents}`;
+      }
+      function emptyChart(id, title, message) {
+        svgBase(id, title, message, 900, 160, `<text class="empty-chart" x="450" y="84" text-anchor="middle">${escapeHtml(message)}</text>`);
+      }
+      function makeTable(id, rows) { document.getElementById(id).innerHTML = rows.join(""); }
+
+      function horizontalBars(id, title, description, data, valueOf, formatValue, opts = {}) {
+        if (!data.length) { emptyChart(id, title, description); return; }
+        const width = 1080, left = opts.left || 230, right = opts.right || 190, top = 24, rowHeight = 32, bottom = 42;
+        const plotWidth = width - left - right, height = top + data.length * rowHeight + bottom;
+        const rawValues = data.map(valueOf);
+        let min = Math.min(0, ...rawValues), max = Math.max(0, ...rawValues);
+        if (min === max) { min = 0; max = 1; }
+        const span = max - min;
+        const xFor = (value) => left + (value - min) / span * plotWidth;
+        let out = "";
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const value = min + span * tick / 4, x = xFor(value);
+          out += `<line class="grid" x1="${x}" x2="${x}" y1="${top - 6}" y2="${height - bottom + 2}"/>`;
+          out += `<text class="muted" x="${x}" y="${height - 11}" text-anchor="middle">${escapeHtml(formatValue(value, true))}</text>`;
+        }
+        const zeroX = xFor(0);
+        data.forEach((row, index) => {
+          const y = top + index * rowHeight, value = valueOf(row), x = xFor(value), barX = Math.min(zeroX, x), barWidth = Math.max(1, Math.abs(x - zeroX));
+          const cls = opts.classOf ? opts.classOf(row) : "bar";
+          out += `<text x="${left - 12}" y="${y + 16}" text-anchor="end">${escapeHtml(row.label)}</text>`;
+          out += `<rect class="${cls}" x="${barX}" y="${y}" width="${barWidth}" height="19" rx="3"/>`;
+          out += `<text x="${left + plotWidth + 12}" y="${y + 15}" font-weight="650">${escapeHtml(formatValue(value))}${row.count === undefined ? "" : ` · n=${number.format(row.count)}`}</text>`;
+        });
+        svgBase(id, title, description, width, height, out);
+      }
+
+      function dotPlot(id, title, description, data, valueOf, formatValue, axisLabel, highlightLabels = []) {
+        if (!data.length) { emptyChart(id, title, description); return; }
+        const width = 1080, left = 235, right = 190, top = 24, rowHeight = 34, bottom = 47;
+        const plotWidth = width - left - right, height = top + data.length * rowHeight + bottom;
+        const values = data.map(valueOf);
+        let min = Math.min(0, ...values), max = Math.max(0, ...values);
+        if (min === max) max = min + 1;
+        const xFor = (value) => left + (value - min) / (max - min) * plotWidth;
+        let out = "";
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const value = min + (max - min) * tick / 4, x = xFor(value);
+          out += `<line class="grid" x1="${x}" x2="${x}" y1="${top - 7}" y2="${height - bottom + 1}"/>`;
+          out += `<text class="muted" x="${x}" y="${height - 20}" text-anchor="middle">${escapeHtml(formatValue(value, true))}</text>`;
+        }
+        out += `<text class="muted" x="${left + plotWidth / 2}" y="${height - 2}" text-anchor="middle">${escapeHtml(axisLabel)}</text>`;
+        data.forEach((row, index) => {
+          const y = top + index * rowHeight + 8, x = xFor(valueOf(row)), highlighted = highlightLabels.includes(row.label);
+          out += `<text x="${left - 12}" y="${y + 4}" text-anchor="end">${escapeHtml(row.label)}</text>`;
+          out += `<circle class="${highlighted ? "top-gap" : "bar"}" cx="${x}" cy="${y}" r="6"/>`;
+          out += `<text x="${left + plotWidth + 12}" y="${y + 4}" font-weight="${highlighted ? "700" : "500"}">${escapeHtml(formatValue(valueOf(row)))}${row.count === undefined ? "" : ` · n=${number.format(row.count)}`}</text>`;
+        });
+        svgBase(id, title, description, width, height, out);
+      }
+
+      function renderRankSlope(data) {
+        if (!data.length) { emptyChart("q3-chart", "Mean sale-price rank changes", "No cities have valid-price sales to compare."); return; }
+        const width = 1080, left = 270, right = 810, top = 66, step = 28, bottom = 24, height = top + data.length * step + bottom;
+        const allRanks = rankMap(data, (row) => row.allMean);
+        const validRanks = rankMap(data.filter((row) => row.validMean !== null), (row) => row.validMean);
+        const yFor = (rank) => top + (rank - 1) * step + step / 2;
+        let out = `<text class="muted" x="${left}" y="31" text-anchor="middle">ALL ROWS</text><text class="muted" x="${right}" y="31" text-anchor="middle">VALID PRICES</text>`;
+        for (let rank = 1; rank <= data.length; rank += 1) {
+          const y = yFor(rank);
+          out += `<line class="grid" x1="${left}" x2="${right}" y1="${y}" y2="${y}"/>`;
+        }
+        data.forEach((row) => {
+          const allRank = allRanks.get(row.city), validRank = validRanks.get(row.city);
+          const movement = validRank === undefined ? 0 : allRank - validRank;
+          const cls = movement > 0 ? "up" : movement < 0 ? "down" : "stable";
+          const y1 = yFor(allRank), y2 = validRank === undefined ? y1 : yFor(validRank);
+          out += `<line class="${cls}" x1="${left}" x2="${right}" y1="${y1}" y2="${y2}" stroke-width="${movement === 0 ? 1.5 : 2.5}" opacity=".8"/>`;
+          out += `<circle class="${cls}" cx="${left}" cy="${y1}" r="4.5"/><circle class="${cls}" cx="${right}" cy="${y2}" r="4.5"/>`;
+          out += `<text x="${left - 10}" y="${y1 + 4}" text-anchor="end">${escapeHtml(row.city)} · #${allRank}</text>`;
+          out += `<text x="${right + 10}" y="${y2 + 4}">${escapeHtml(row.city)} · #${validRank ?? "—"}</text>`;
+        });
+        svgBase("q3-chart", "Mean sale-price rank slope chart", "Cities are ranked by descending mean sale price. Lines connect all-row ranks to valid-price-only ranks; rank 1 is the highest mean.", width, height, out);
+      }
+
+      function renderDivergingBars(data) {
+        const usable = data.filter((row) => row.change !== null).sort((a, b) => a.change - b.change || a.label.localeCompare(b.label));
+        if (!usable.length) { emptyChart("q4-chart", "Price change by campus area", "No campus areas have valid-price sales in both 2024 and 2025."); return; }
+        const width = 1080, left = 260, right = 180, top = 24, rowHeight = 34, bottom = 42;
+        const plotWidth = width - left - right, half = plotWidth / 2, height = top + usable.length * rowHeight + bottom;
+        const limit = Math.max(1, ...usable.map((row) => Math.abs(row.change))) * 1.1;
+        const zero = left + half;
+        let out = "";
+        for (let tick = -2; tick <= 2; tick += 1) {
+          const value = limit * tick / 2, x = zero + half * value / limit;
+          out += `<line class="grid" x1="${x}" x2="${x}" y1="${top - 6}" y2="${height - bottom + 2}"/>`;
+          out += `<text class="muted" x="${x}" y="${height - 11}" text-anchor="middle">${escapeHtml(fmtPercent(value))}</text>`;
+        }
+        usable.forEach((row, index) => {
+          const y = top + index * rowHeight, end = zero + half * row.change / limit, x = Math.min(zero, end);
+          out += `<text x="${left - 12}" y="${y + 16}" text-anchor="end">${escapeHtml(row.label)}</text>`;
+          out += `<rect class="${row.change < 0 ? "down" : "up"}" x="${x}" y="${y}" width="${Math.max(1, Math.abs(end - zero))}" height="19" rx="3"/>`;
+          out += `<text x="${left + plotWidth + 12}" y="${y + 15}" font-weight="650">${escapeHtml(fmtPercent(row.change))}</text>`;
+        });
+        svgBase("q4-chart", "Median sale-price change by campus area", "Diverging bars show the percent change from 2024 median to 2025 median sale price; bars to the right increased and bars to the left decreased.", width, height, out);
+      }
+
+      function renderStaticQuestions(rows) {
+        const cityGroups = groupBy(rows, (row) => row.cityKey);
+        const rankData = [...cityGroups.entries()].map(([city, group]) => {
+          const valid = group.filter(isValidPrice).map((row) => row.price);
+          return { city, allMean: mean(group.map((row) => row.price)), validMean: valid.length ? mean(valid) : null };
+        });
+        const allRanks = rankMap(rankData, (row) => row.allMean);
+        const validRanks = rankMap(rankData.filter((row) => row.validMean !== null), (row) => row.validMean);
+        const rankRows = rankData.map((row) => ({ ...row, allRank: allRanks.get(row.city), validRank: validRanks.get(row.city) })).sort((a, b) => a.allRank - b.allRank);
+        renderRankSlope(rankRows);
+        const movers = rankRows.filter((row) => row.validRank !== undefined && row.validRank !== row.allRank);
+        document.getElementById("q3-answer").innerHTML = movers.length
+          ? `Mean-price rank changed for ${movers.length} of ${rankRows.length} cities. ${movers.map((row) => { const positions = row.allRank - row.validRank; const direction = positions > 0 ? "up" : "down"; return `<strong>${escapeHtml(row.city)}</strong> moved ${direction} ${number.format(Math.abs(positions))} ${Math.abs(positions) === 1 ? "position" : "positions"} (all rows #${row.allRank} → valid prices #${row.validRank}).`; }).join(" ")}`
+          : "No city changed rank when the valid-price rule was applied.";
+        makeTable("q3-table", rankRows.map((row) => {
+          const movement = row.validRank === undefined ? "No valid-price sales" : row.validRank === row.allRank ? "No change" : `${row.allRank - row.validRank > 0 ? "Up" : "Down"} ${number.format(Math.abs(row.allRank - row.validRank))}`;
+          return `<tr${row.validRank !== row.allRank ? ' class="changed"' : ""}><td>${escapeHtml(row.city)}</td><td>${money2.format(row.allMean)}</td><td>${row.allRank}</td><td>${row.validMean === null ? "—" : money2.format(row.validMean)}</td><td>${row.validRank ?? "—"}</td><td>${movement}</td></tr>`;
+        }));
+
+        const campusGroups = groupBy(rows, (row) => row.university);
+        const yearly = [...campusGroups.entries()].map(([label, group]) => {
+          const byYear = (year) => group.filter((row) => isValidPrice(row) && row.sale && row.sale.year === year).map((row) => row.price);
+          const prices2024 = byYear(2024), prices2025 = byYear(2025);
+          const median2024 = prices2024.length ? median(prices2024) : null;
+          const median2025 = prices2025.length ? median(prices2025) : null;
+          const change = median2024 !== null && median2025 !== null ? (median2025 - median2024) / median2024 * 100 : null;
+          return { label, median2024, median2025, change, n2024: prices2024.length, n2025: prices2025.length };
+        }).sort((a, b) => (a.change ?? Infinity) - (b.change ?? Infinity) || a.label.localeCompare(b.label));
+        renderDivergingBars(yearly);
+        const computable = yearly.filter((row) => row.change !== null);
+        const maxChange = computable.length ? Math.max(...computable.map((row) => row.change)) : null;
+        const largest = maxChange === null ? [] : computable.filter((row) => row.change === maxChange);
+        const decreases = computable.filter((row) => row.change < 0);
+        const topText = largest.length ? largest.map((row) => `<strong>${escapeHtml(row.label)}</strong> (${money2.format(row.median2024)} → ${money2.format(row.median2025)}, ${fmtPercent(row.change)})`).join("; ") : "no campus area had both years available";
+        const decreaseText = decreases.length ? decreases.map((row) => `${escapeHtml(row.label)} (${fmtPercent(row.change)})`).join("; ") : "none";
+        const q4Lead = maxChange !== null && maxChange > 0 ? "Largest increase" : maxChange !== null && maxChange === 0 ? "Largest change (no increase)" : "Largest change";
+        document.getElementById("q4-answer").innerHTML = `${q4Lead}: ${topText}. Campus areas with a decrease: ${decreaseText}.`;
+        makeTable("q4-table", yearly.map((row) => `<tr><td>${escapeHtml(row.label)}</td><td>${row.median2024 === null ? "No valid-price sales" : money2.format(row.median2024)}</td><td>${row.median2025 === null ? "No valid-price sales" : money2.format(row.median2025)}</td><td>${row.change === null ? "Not available" : fmtPercent(row.change)}</td></tr>`));
+
+        const domRows = rows.filter((row) => isValidPrice(row) && row.dom !== null);
+        const domByCampus = [...groupBy(domRows, (row) => row.university).entries()].map(([label, group]) => ({ label, value: median(group.map((row) => row.dom)), count: group.length }));
+        const domMax = domByCampus.length ? Math.max(...domByCampus.map((row) => row.value)) : null;
+        const domMin = domByCampus.length ? Math.min(...domByCampus.map((row) => row.value)) : null;
+        const slow = domMax === null ? [] : domByCampus.filter((row) => row.value === domMax);
+        const fast = domMin === null ? [] : domByCampus.filter((row) => row.value === domMin);
+        const campusFmt = (list) => list.map((row) => `<strong>${escapeHtml(row.label)}</strong> (${fmtDay(row.value)}, n=${number.format(row.count)})`).join("; ");
+        document.getElementById("q5-answer").innerHTML = domByCampus.length
+          ? `Slowest: ${campusFmt(slow)}. Fastest: ${campusFmt(fast)}. Days on market is contract date minus list date; rows missing either date are excluded.`
+          : "No valid-price sales have both listing and contract dates.";
+        dotPlot("q5-chart", "Median days on market by campus area", "Each dot marks a campus area's median days from listing to contract among valid-price sales with both dates.", [...domByCampus].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label)), (row) => row.value, (value, axis) => `${dayFmt.format(value)}${axis ? "" : " days"}`, "Median days", [...slow, ...fast].map((row) => row.label));
+        makeTable("q5-table", [...domByCampus].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label)).map((row) => `<tr><td>${escapeHtml(row.label)}</td><td>${fmtDay(row.value)}</td><td>${number.format(row.count)}</td></tr>`));
+
+        const taxGroups = groupBy(rows.filter((row) => isValidPrice(row) && Number.isFinite(row.tax) && row.tax > 0 && row.tax < row.price * 0.1), (row) => row.university);
+        const taxData = [...taxGroups.entries()].map(([label, group]) => {
+          const taxTotal = group.reduce((total, row) => total + row.tax, 0);
+          const saleTotal = group.reduce((total, row) => total + row.price, 0);
+          return { label, taxTotal, saleTotal, count: group.length, value: taxTotal / saleTotal * 100 };
+        }).sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+        const highestTax = taxData.length ? taxData[0].value : null, lowestTax = taxData.length ? taxData[taxData.length - 1].value : null;
+        const highTaxRows = highestTax === null ? [] : taxData.filter((row) => row.value === highestTax);
+        const lowTaxRows = lowestTax === null ? [] : taxData.filter((row) => row.value === lowestTax);
+        const taxWinner = (list) => list.map((row) => `<strong>${escapeHtml(row.label)}</strong> (${fmtShare(row.value)}; ${money2.format(row.taxTotal)} tax / ${money2.format(row.saleTotal)} sale price, n=${number.format(row.count)})`).join("; ");
+        document.getElementById("q6-answer").innerHTML = taxData.length ? `Highest burden: ${taxWinner(highTaxRows)}. Lowest burden: ${taxWinner(lowTaxRows)}.` : "No sales meet the valid-price and tax-value rules.";
+        horizontalBars("q6-chart", "Annual property-tax share by campus area", "Bars show each campus area's sum of eligible annual property taxes divided by the eligible sale-price sum.", taxData, (row) => row.value, (value, axis) => fmtShare(value), { left: 280, right: 220 });
+        makeTable("q6-table", taxData.map((row) => `<tr><td>${escapeHtml(row.label)}</td><td>${number.format(row.count)}</td><td>${money2.format(row.taxTotal)}</td><td>${money2.format(row.saleTotal)}</td><td>${pct.format(row.value)}%</td></tr>`));
+      }
+
+      function renderLineChart(id, title, description, values) {
+        const width = 1080, left = 72, right = 35, top = 28, bottom = 65, height = 420, plotWidth = width - left - right, plotHeight = height - top - bottom;
+        const maxValue = Math.max(1, ...values), step = Math.max(1, Math.ceil(maxValue / 4)), maxAxis = step * 4;
+        const xFor = (index) => left + (plotWidth * index / (values.length - 1));
+        const yFor = (value) => top + plotHeight * (1 - value / maxAxis);
+        let out = "";
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const value = tick * step, y = yFor(value);
+          out += `<line class="grid" x1="${left}" x2="${width - right}" y1="${y}" y2="${y}"/>`;
+          out += `<text class="muted" x="${left - 12}" y="${y + 4}" text-anchor="end">${number.format(value)}</text>`;
+        }
+        const points = values.map((value, index) => `${xFor(index)},${yFor(value)}`).join(" ");
+        out += `<polyline points="${points}" fill="none" stroke="var(--chart-mean)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+        values.forEach((value, index) => {
+          const x = xFor(index), y = yFor(value);
+          out += `<circle class="bar" cx="${x}" cy="${y}" r="5"><title>${months[index]}: ${number.format(value)} sales</title></circle>`;
+          out += `<text x="${x}" y="${Math.max(top + 13, y - 10)}" text-anchor="middle" font-size="11">${number.format(value)}</text>`;
+          out += `<text class="muted" x="${x}" y="${height - 34}" text-anchor="middle">${months[index]}</text>`;
+        });
+        out += `<text class="muted" x="${left + plotWidth / 2}" y="${height - 7}" text-anchor="middle">Month of sale</text>`;
+        svgBase(id, title, description, width, height, out);
+      }
+
+      function renderHistogram(data, medianMiles) {
+        if (!data.length) { emptyChart("q10-chart", "Miles to campus for matching sales", "No matching sales for these selections."); return; }
+        const binWidth = 1, maxDistance = Math.max(...data), binCount = Math.max(1, Math.ceil(maxDistance / binWidth));
+        const counts = Array(binCount).fill(0);
+        data.forEach((distance) => { const bin = Math.min(binCount - 1, Math.max(0, Math.floor(distance / binWidth))); counts[bin] += 1; });
+        const width = 1080, left = 75, right = 35, top = 34, bottom = 62, height = 430, plotWidth = width - left - right, plotHeight = height - top - bottom;
+        const maxCount = Math.max(1, ...counts), tick = Math.max(1, Math.ceil(maxCount / 4)), axisMax = tick * 4, slot = plotWidth / binCount, barWidth = Math.max(1, slot - 4);
+        let out = "";
+        for (let i = 0; i <= 4; i += 1) {
+          const value = tick * i, y = top + plotHeight * (1 - value / axisMax);
+          out += `<line class="grid" x1="${left}" x2="${width - right}" y1="${y}" y2="${y}"/><text class="muted" x="${left - 12}" y="${y + 4}" text-anchor="end">${number.format(value)}</text>`;
+        }
+        counts.forEach((count, index) => {
+          const x = left + index * slot + (slot - barWidth) / 2, barHeight = plotHeight * count / axisMax, y = top + plotHeight - barHeight;
+          out += `<rect class="bar" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="2"><title>${index} to ${index + 1} miles: ${number.format(count)} sales</title></rect>`;
+          if (count > 0 && binCount <= 18) out += `<text x="${x + barWidth / 2}" y="${Math.max(top + 12, y - 6)}" text-anchor="middle" font-size="11">${number.format(count)}</text>`;
+        });
+        const medianX = left + Math.min(medianMiles / binWidth, binCount) / binCount * plotWidth;
+        out += `<line class="median-line" x1="${medianX}" x2="${medianX}" y1="${top}" y2="${height - bottom + 1}"/><text x="${medianX}" y="${top - 10}" text-anchor="middle" font-weight="700">Median ${decimal.format(medianMiles)} mi</text>`;
+        for (let mile = 0; mile <= binCount; mile += Math.max(1, Math.ceil(binCount / 8))) {
+          const x = left + mile / binCount * plotWidth;
+          out += `<text class="muted" x="${x}" y="${height - 37}" text-anchor="middle">${mile}</text>`;
+        }
+        out += `<text class="muted" x="${left + plotWidth / 2}" y="${height - 7}" text-anchor="middle">Straight-line distance to campus (miles, one-mile bins)</text>`;
+        svgBase("q10-chart", "Miles to campus for matching sales", `Histogram of ${number.format(data.length)} matching sales by straight-line distance to campus. Dashed line marks the median at ${decimal.format(medianMiles)} miles.`, width, height, out);
+      }
+
+      function populateSelect(id, values, selectedValue) {
+        const select = document.getElementById(id);
+        select.innerHTML = values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
+        if (values.some((value) => String(value) === String(selectedValue))) select.value = String(selectedValue);
+        return select;
+      }
+      function mode(values) {
+        const counts = new Map();
+        values.forEach((value) => counts.set(value, (counts.get(value) || 0) + 1));
+        return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
+      }
+      function emptyDynamic(question, tableId, chartId, title, message) {
+        document.getElementById(`${question}-answer`).textContent = message;
+        if (tableId) makeTable(tableId, []);
+        emptyChart(chartId, title, message);
+      }
+
+      function updateQ7(rows) {
+        const bedrooms = Number(document.getElementById("q7-beds").value);
+        const matching = rows.filter((row) => isValidPrice(row) && row.bedsValue === bedrooms);
+        const results = [...groupBy(matching, (row) => row.cityKey).entries()].map(([label, group]) => ({ label, value: median(group.map((row) => row.price)), count: group.length })).sort((a, b) => a.value - b.value || a.label.localeCompare(b.label));
+        if (!results.length) { emptyDynamic("q7", "q7-table", "q7-chart", "Median valid sale price by city", `No valid-price sales have exactly ${number.format(bedrooms)} bedrooms.`); return; }
+        const lowest = results[0].value, winners = results.filter((row) => row.value === lowest);
+        const winnerText = winners.map((row) => `<strong>${escapeHtml(row.label)}</strong> (${money2.format(row.value)}, n=${number.format(row.count)})`).join("; ");
+        document.getElementById("q7-answer").innerHTML = `Lowest median for ${number.format(bedrooms)}-bedroom homes: ${winnerText}. All ${number.format(matching.length)} qualifying sales are grouped below.`;
+        horizontalBars("q7-chart", "Median valid sale price by city and bedroom count", `Median sale price for valid-price sales with exactly ${bedrooms} ${bedrooms === 1 ? "bedroom" : "bedrooms"}; each value includes the sales count.`, results, (row) => row.value, (value, axis) => money2.format(value), { left: 200 });
+        makeTable("q7-table", results.map((row) => `<tr${row.value === lowest ? ' class="leader"' : ""}><td>${escapeHtml(row.label)}</td><td>${money2.format(row.value)}</td><td>${number.format(row.count)}</td></tr>`));
+      }
+
+      function updateQ8(rows) {
+        const minInput = document.getElementById("q8-min").value;
+        const maxInput = document.getElementById("q8-max").value;
+        const minPrice = Number(minInput), maxPrice = Number(maxInput);
+        if (minInput === "" || maxInput === "" || !Number.isFinite(minPrice) || !Number.isFinite(maxPrice)) {
+          emptyDynamic("q8", "q8-table", "q8-chart", "Median days on market by city", "Enter both a minimum and maximum sale price to see results."); return;
+        }
+        if (minPrice > maxPrice) { emptyDynamic("q8", "q8-table", "q8-chart", "Median days on market by city", "The minimum sale price is above the maximum, so no sales match."); return; }
+        const effectiveMin = Math.max(10000, minPrice), effectiveMax = Math.min(5000000, maxPrice);
+        if (effectiveMin > effectiveMax) { emptyDynamic("q8", "q8-table", "q8-chart", "Median days on market by city", "The selected prices do not overlap the valid-price range, so no sales match."); return; }
+        const matching = rows.filter((row) => isValidPrice(row) && row.price >= effectiveMin && row.price <= effectiveMax && row.dom !== null);
+        const results = [...groupBy(matching, (row) => row.cityKey).entries()].map(([label, group]) => ({ label, value: median(group.map((row) => row.dom)), count: group.length })).sort((a, b) => a.value - b.value || a.label.localeCompare(b.label));
+        if (!results.length) { emptyDynamic("q8", "q8-table", "q8-chart", "Median days on market by city", `No sales with both dates match the valid-price range ${money2.format(effectiveMin)} to ${money2.format(effectiveMax)}.`); return; }
+        const fastest = results[0].value, winners = results.filter((row) => row.value === fastest);
+        const winnerText = winners.map((row) => `<strong>${escapeHtml(row.label)}</strong> (${fmtDay(row.value)}, n=${number.format(row.count)})`).join("; ");
+        document.getElementById("q8-answer").innerHTML = `Shortest median days on market from ${money2.format(effectiveMin)} to ${money2.format(effectiveMax)}: ${winnerText}. ${number.format(matching.length)} sales have valid prices in this range and both listing and contract dates.`;
+        horizontalBars("q8-chart", "Median days on market by city in selected price range", `Median days from list date to contract date for sales from ${money2.format(effectiveMin)} through ${money2.format(effectiveMax)}, inclusive.`, results, (row) => row.value, (value, axis) => `${dayFmt.format(value)} days`, { left: 200 });
+        makeTable("q8-table", results.map((row) => `<tr${row.value === fastest ? ' class="leader"' : ""}><td>${escapeHtml(row.label)}</td><td>${fmtDay(row.value)}</td><td>${number.format(row.count)}</td></tr>`));
+      }
+
+      function updateQ9(rows) {
+        const city = document.getElementById("q9-city").value;
+        const year = Number(document.getElementById("q9-year").value);
+        const matching = rows.filter((row) => row.cityKey === city && row.sale && row.sale.year === year);
+        if (!matching.length) { emptyDynamic("q9", null, "q9-chart", "Monthly sales for selected city and year", `No sales with a recorded sale date for ${city} in ${year}.`); return; }
+        const counts = Array(12).fill(0);
+        matching.forEach((row) => { counts[row.sale.month - 1] += 1; });
+        const max = Math.max(...counts), topMonths = months.filter((_, index) => counts[index] === max);
+        document.getElementById("q9-answer").innerHTML = `Most sales: ${topMonths.map(escapeHtml).join(", ")} with ${number.format(max)} ${max === 1 ? "sale" : "sales"}. Total sales with a recorded sale date: ${number.format(matching.length)}.`;
+        renderLineChart("q9-chart", `Monthly sales in ${city}, ${year}`, `${number.format(matching.length)} sales with recorded sale dates. Highest month or months: ${topMonths.join(", ")} with ${number.format(max)} sales. All 12 months are shown, including zero counts.`, counts);
+      }
+
+      function updateQ10(rows) {
+        const campus = document.getElementById("q10-campus").value;
+        const budgetInput = document.getElementById("q10-budget").value;
+        const bedsInput = document.getElementById("q10-beds").value;
+        const budget = Number(budgetInput), minimumBeds = Number(bedsInput);
+        if (!campus || budgetInput === "" || bedsInput === "" || !Number.isFinite(budget) || !Number.isFinite(minimumBeds)) {
+          emptyDynamic("q10", null, "q10-chart", "Miles to campus for matching sales", "Choose a campus area and enter a maximum budget and minimum bedroom count."); return;
+        }
+        const matching = rows.filter((row) => isValidPrice(row) && row.university === campus && row.price <= budget && Number.isFinite(row.bedsValue) && row.bedsValue >= minimumBeds && Number.isFinite(row.miles));
+        if (!matching.length) { emptyDynamic("q10", null, "q10-chart", "Miles to campus for matching sales", `No valid-price sales at ${escapeHtml(campus)} meet this budget and bedroom selection.`); return; }
+        const miles = matching.map((row) => row.miles), medianMiles = median(miles);
+        document.getElementById("q10-answer").innerHTML = `For <strong>${escapeHtml(campus)}</strong>, ${number.format(matching.length)} sales meet the conditions. Median straight-line distance to campus: <strong>${decimal.format(medianMiles)} miles</strong> (budget up to ${money2.format(budget)}, at least ${number.format(minimumBeds)} ${minimumBeds === 1 ? "bedroom" : "bedrooms"}).`;
+        renderHistogram(miles, medianMiles);
+      }
+
+      function initializeInteractiveQuestions(rows) {
+        const valid = rows.filter(isValidPrice);
+        const bedroomValues = [...new Set(valid.map((row) => row.bedsValue).filter(Number.isFinite))].sort((a, b) => a - b);
+        const defaultBeds = mode(valid.map((row) => row.bedsValue).filter(Number.isFinite));
+        const bedsSelect = populateSelect("q7-beds", bedroomValues, defaultBeds);
+
+        const cityCounts = groupBy(rows.filter((row) => row.sale), (row) => row.cityKey);
+        const cities = [...new Set(rows.map((row) => row.cityKey))].sort((a, b) => a.localeCompare(b));
+        const defaultCity = [...cityCounts.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0]?.[0] || cities[0];
+        const citySelect = populateSelect("q9-city", cities, defaultCity);
+        const years = [...new Set(rows.filter((row) => row.sale).map((row) => row.sale.year))].sort((a, b) => a - b);
+        const yearSelect = populateSelect("q9-year", years, years[years.length - 1]);
+
+        const campuses = [...new Set(rows.map((row) => row.university))].sort((a, b) => a.localeCompare(b));
+        const campusCounts = groupBy(valid, (row) => row.university);
+        const defaultCampus = [...campusCounts.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0]?.[0] || campuses[0];
+        const campusSelect = populateSelect("q10-campus", campuses, defaultCampus);
+        const budget = median(valid.map((row) => row.price));
+        document.getElementById("q10-budget").value = String(budget);
+        document.getElementById("q10-beds").value = String(defaultBeds ?? "");
+
+        bedsSelect.addEventListener("change", () => updateQ7(rows));
+        document.getElementById("q8-min").addEventListener("input", () => updateQ8(rows));
+        document.getElementById("q8-max").addEventListener("input", () => updateQ8(rows));
+        citySelect.addEventListener("change", () => updateQ9(rows));
+        yearSelect.addEventListener("change", () => updateQ9(rows));
+        campusSelect.addEventListener("change", () => updateQ10(rows));
+        document.getElementById("q10-budget").addEventListener("input", () => updateQ10(rows));
+        document.getElementById("q10-beds").addEventListener("input", () => updateQ10(rows));
+        updateQ7(rows); updateQ8(rows); updateQ9(rows); updateQ10(rows);
+      }
+
+      function renderAll(rawRows) {
+        const rows = prepareRows(rawRows);
+        const validCount = rawRows.filter((row) => Number(row.sale_price) >= 10000 && Number(row.sale_price) <= 5000000).length;
+        const groups = aggregate(rawRows);
         const q1 = groups.filter((group) => group.valid.length).sort((a, b) => b.validMedian - a.validMedian || a.city.localeCompare(b.city));
         const q2 = [...groups].sort((a, b) => b.gapPct - a.gapPct || a.city.localeCompare(b.city));
         renderMedianChart(q1, rows.length, validCount);
         renderMeanMedianChart(q2);
 
-        const leader = q2[0];
-        document.getElementById("q2-answer").innerHTML = `<strong>${escapeHtml(leader.city)}</strong> leads: its mean of <strong>${money.format(leader.mean)}</strong> is <strong>${pct.format(leader.gapPct)}%</strong> above its median of <strong>${money.format(leader.allMedian)}</strong>. The gap is driven by <strong>${number.format(leader.overFiveMillion)}</strong> sales above $5 million, including the highest at <strong>${money.format(leader.max)}</strong>; the data description flags such prices as implausible, and they affect the mean much more than the median.`;
+        const largestGap = q2[0].gapPct;
+        const gapLeaders = q2.filter((row) => row.gapPct === largestGap);
+        document.getElementById("q2-answer").innerHTML = gapLeaders.length === 1
+          ? `<strong>${escapeHtml(gapLeaders[0].city)}</strong> leads: its mean of <strong>${money.format(gapLeaders[0].mean)}</strong> is <strong>${pct.format(gapLeaders[0].gapPct)}%</strong> above its median of <strong>${money.format(gapLeaders[0].allMedian)}</strong>. The gap is driven by <strong>${number.format(gapLeaders[0].overFiveMillion)}</strong> sales above $5 million, including the highest at <strong>${money.format(gapLeaders[0].max)}</strong>; the data description flags such prices as implausible, and they affect the mean much more than the median.`
+          : `Largest-gap tie: ${gapLeaders.map((row) => `<strong>${escapeHtml(row.city)}</strong> (mean ${money.format(row.mean)}, median ${money.format(row.allMedian)}, gap ${pct.format(row.gapPct)}%)`).join("; ")}. These means use every row, so extreme prices are retained.`;
 
         document.getElementById("q2-table").innerHTML = q2.map((d, index) => `<tr${index === 0 ? ' class="leader"' : ""}><td>${escapeHtml(d.city)}</td><td>${money.format(d.mean)}</td><td>${money.format(d.allMedian)}</td><td>+${pct.format(d.gapPct)}%</td></tr>`).join("");
+        renderStaticQuestions(rows);
+        initializeInteractiveQuestions(rows);
         document.getElementById("loading").hidden = true;
         document.getElementById("report").hidden = false;
       }
