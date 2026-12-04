@@ -40,3 +40,9 @@ jobs:
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published sales CSV
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --location --retry 4 --retry-all-errors "${PAGE_URL%/}/data/college_town_home_sales.csv" --output "$RUNNER_TEMP/published.csv"
+          cmp data/college_town_home_sales.csv "$RUNNER_TEMP/published.csv"

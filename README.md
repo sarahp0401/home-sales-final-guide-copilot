@@ -1,51 +1,34 @@
-# [Your site's title]
+# College-town home sales report
 
-## Start here (delete this section before you submit)
+An interactive report and data explorer for completed home sales across 18 cities near 11 U.S. campuses. It answers ten questions about sale prices, time on market, property taxes, and distance to campus, then lets visitors filter, map, compare, and sort the underlying sales.
 
-This repository is your starting point for the Home Sales case. It already holds the dataset, its description sheet, project instructions for your AI coding agent, and outlines of the README and agent log that the case asks for.
+## Run and publish
 
-1. **Turn on GitHub Pages.** In this repository, open **Settings**, then **Pages**. Under "Build and deployment," set **Source** to **GitHub Actions**. GitHub may suggest workflows to add. Skip them: this repository already has one, `.github/workflows/pages.yml`.
-2. **Publish for the first time.** Open the **Actions** tab, choose **Publish site to GitHub Pages** in the sidebar, click **Run workflow**, then click **Run workflow** again to confirm. If the tab already shows a failed run from when you created the repository, that's expected: Pages wasn't turned on yet. When the new run shows a green check, your site is at `https://your-username.github.io/your-repo-name/`. It shows a placeholder page until you replace `index.html`.
+The site is plain HTML, CSS, and JavaScript. Serve the repository root over HTTP so the page can load `data/college_town_home_sales.csv`; GitHub Pages publishes the repository root through `.github/workflows/pages.yml`.
 
-    From then on, every push to the main branch publishes the site within a few minutes. If the live site doesn't show a change, open the **Actions** tab. A red X means the publish failed, and the run's log says why.
-3. **Open the repository in your AI coding agent.** Its project instructions are in `AGENTS.md`. If your agent reads its instructions from a file with a different name, check its documentation and copy `AGENTS.md` to that name. Add to the instructions as you learn what your agent needs.
-4. **Read `docs/data_description_sheet.md`** before you ask the agent for any analysis.
-5. **Build in small steps,** as the setup guide describes. Add an entry to `AGENT_LOG.md` each time you work with the agent.
-6. **Fill in every section below** before you submit.
+Live site: <https://sarahp0401.github.io/home-sales-final-guide-copilot/>
 
-| Path | What it is |
-|---|---|
-| `index.html` | A placeholder page. Replace it with your site. |
-| `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. Your site reads this file. |
-| `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
-| `docs/data_description_sheet.md` | What every column means, and five problems in the data |
-| `AGENTS.md` | Project instructions for your AI coding agent |
-| `AGENT_LOG.md` | Your agent log |
-| `scripts/` | Scripts that make smaller data files for the site |
-| `.github/workflows/pages.yml` | Publishes the site to GitHub Pages each time you push to main. It publishes your files as they are. If you switch to a framework that needs a build step, have your agent update it. |
+## Questions and filters
 
-Don't edit any of the five dataset files. Your site needs only the CSV file. The other formats make it easier to check numbers a second way, for example with a pivot table in Excel or a SQL query on the SQLite file. In SQLite and DuckDB, the table is named `home_sales`.
+- Q1–Q6 always calculate from the full CSV and are independent of the Explore filters.
+- Q7 filters valid-price sales by exact bedroom count and compares city medians.
+- Q8 filters valid-price sales by the entered price interval and compares median days on market, using rows with both list and contract dates.
+- Q9 uses all rows with a sale date, including months with zero sales.
+- Q10 filters valid-price sales by campus area, budget, and minimum bedrooms.
+- The Explore area filters campus, city, sale year, bedrooms, price, a chosen living-area/distance/year-built range, and garage/basement/fireplace status. It updates summary metrics, a count-scaled campus map, side-by-side comparisons, and a sortable table. Filter selections are stored in the URL and can be copied.
 
-## What this site is for
+## Data and methods
 
-_Replace this line with your site's question and audience, or a short description of the site._
+The valid sale-price interval is $10,000 through $5,000,000, inclusive. Question-specific all-row scopes are stated in their section. Cities combine city and state. Sale year and month come from `sale_date`. Days on market is `contract_date - list_date`; missing dates are omitted. Explore median price per square foot requires positive `living_area_sqft`. Blank garage, basement, and fireplace values are treated as Unknown. The range filter excludes missing values when a narrower range is selected; with the full extent selected, unknown range values remain in the results.
 
-## Live site
-
-https://your-username.github.io/your-repo-name/
-
-## Data notes
-
-_Replace this line. Say which rows you left out and why, and how each figure on the site is defined. "Five things that will bite you" in the description sheet lists the problems to cover._
-
-## Tools we used
-
-_Replace this line with your AI coding agent or agents, and any libraries and other tools you used._
+Repeated street addresses are retained. `listing_id` is the key for each sale. Values are as reported by the collection source and have not been independently checked against county records. See [docs/data_description_sheet.md](docs/data_description_sheet.md) for field-level notes and data quality details.
 
 ## Citation
 
 College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
 
-## Who did what
+## Tools
 
-_For teams: replace this line with each member's name and what they did. If you worked alone, delete this section._
+Built with HTML, CSS, JavaScript, and inline SVG charts. The page computes its values in the browser from the repository CSV; no precomputed analytical results are hardcoded.
+
+Codex sandbox previews first request the same relative CSV as GitHub Pages. If the preview omits the data directory, it displays the load error and retries with the complete CSV pinned to repository revision `9bdb2cd`. Update that revision if the dataset changes.
