@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A data report on home sale prices in 18 college towns, calculated from the College-town home sales dataset.">
-  <title>College-town home sales | Price report</title>
+  <title>College-town home sales report | Ten questions and data explorer</title>
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -118,12 +118,48 @@
     svg.chart .bar.key, svg.chart .key, svg.chart .top-gap { fill: var(--accent); }
     svg.chart .median-bar { fill: var(--compare-light); }
     svg.chart .mean-bar { fill: var(--compare); }
+    svg.chart .gap-line { stroke: var(--compare-light); stroke-width: 2; }
+    svg.chart .gap-line.key { stroke: var(--accent); stroke-width: 2.75; }
+    svg.chart .mean-point { fill: var(--compare); stroke: var(--compare); stroke-width: 2; }
+    svg.chart .median-point { fill: var(--card); stroke: var(--compare); stroke-width: 2; }
+    svg.chart .mean-point.key { fill: var(--accent); stroke: var(--accent); }
+    svg.chart .median-point.key { fill: var(--card); stroke: var(--accent); }
     svg.chart .up { stroke: var(--accent); fill: var(--accent); }
     svg.chart .down, svg.chart .stable { stroke: var(--compare); fill: var(--compare); }
     svg.chart .median-line { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 4; }
-    .legend-mean, .legend-median, .legend-down, .legend-stable { color: var(--compare); }
+    .legend-mean, .legend-median, .legend-median-point, .legend-down, .legend-stable { color: var(--compare); }
     .legend-up { color: var(--accent); }
+    .legend-key { color: var(--accent); }
+    .legend-median-point { color: var(--compare); }
     .chart-note { margin: 10px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+    .explore-section { padding: 24px 28px 28px; }
+    .explore-section h2 { margin-bottom: 8px; }
+    .explore-intro { margin: 0 0 20px; color: var(--muted); }
+    .filters-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    .filters-grid .control { min-width: 0; }
+    .range-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+    .range-filter label { display: grid; gap: 5px; font-size: .8rem; }
+    .range-sliders { grid-column: 1 / -1; display: grid; gap: 5px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+    .metric-card { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); }
+    .metric-label { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    .metric-value { margin: 4px 0 0; color: var(--accent-deep); font-size: clamp(1.05rem, 2vw, 1.48rem); font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .explore-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); gap: 18px; margin-top: 18px; }
+    .explore-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--explore-panel); }
+    .explore-card h3 { margin: 0 0 8px; font-family: "Source Serif 4", Georgia, serif; font-size: 1.2rem; font-weight: 500; }
+    #campus-map { display: block; width: 100%; height: auto; max-height: 390px; }
+    #campus-map .land { fill: var(--card); stroke: var(--compare-light); stroke-width: 2; }
+    #campus-map .campus-marker { fill: var(--accent); stroke: var(--card); stroke-width: 2; cursor: pointer; }
+    #campus-map .campus-marker:hover, #campus-map .campus-marker:focus { stroke: var(--ink); stroke-width: 3; outline: none; }
+    #campus-map .map-label { fill: var(--muted); font: 11px "DM Sans", sans-serif; }
+    .map-legend, .table-status { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+    .compare-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .share-controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+    .action-button { min-height: 40px; padding: 8px 13px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+    .action-button:hover, .action-button:focus-visible { background: var(--accent-deep); outline: 3px solid var(--accent-wash); outline-offset: 2px; }
+    .sort-button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+    .sort-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .explore-panel { display: flex; flex-wrap: wrap; gap: 13px 16px; align-items: end; margin-bottom: 18px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--explore-panel); }
     .control { display: grid; min-width: 140px; flex: 0 1 auto; gap: 6px; color: var(--ink); font-size: .83rem; font-weight: 700; line-height: 1.35; }
     .control-input { min-width: 150px; max-width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -149,6 +185,9 @@
       .question-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; }
       .answer-panel { min-height: 0; }
       .section-head { padding: 20px 18px; }
+      .filters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .explore-section { padding: 19px; }
+      .explore-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 520px) {
       .masthead { align-items: flex-start; flex-direction: column; gap: 11px; }
@@ -162,6 +201,11 @@
       .explore-panel { align-items: stretch; padding: 12px; }
       .control { width: 100%; }
       .control-input { width: 100%; min-width: 0; }
+      .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .explore-section { padding: 16px 14px; }
+      .range-filter { grid-template-columns: minmax(0, 1fr); }
+      .compare-selects { grid-template-columns: minmax(0, 1fr); }
       .chart-title { font-size: .73rem; }
       .table-wrap { margin-top: 14px; }
     }
@@ -201,6 +245,68 @@
     </header>
 
     <main id="report" class="report" hidden>
+      <section class="section explore-section" aria-labelledby="explore-title">
+        <h2 id="explore-title">Explore the sales</h2>
+        <p class="explore-intro">Filter the dataset to update the summary, map, comparison, and sortable sales table. These filters do not change Q1–Q6 or the question-specific controls in Q7–Q10.</p>
+        <div class="filters-grid" aria-label="Dataset filters">
+          <label class="control" for="filter-campus">Campus area<select id="filter-campus" class="control-input"></select></label>
+          <label class="control" for="filter-city">City<select id="filter-city" class="control-input"></select></label>
+          <label class="control" for="filter-year">Sale year<select id="filter-year" class="control-input"></select></label>
+          <label class="control" for="filter-beds">Bedrooms<select id="filter-beds" class="control-input"></select></label>
+          <label class="control" for="filter-price-min">Minimum sale price ($)<input id="filter-price-min" class="control-input" type="number" min="10000" max="5000000" step="any" value="10000" inputmode="decimal"></label>
+          <label class="control" for="filter-price-max">Maximum sale price ($)<input id="filter-price-max" class="control-input" type="number" min="10000" max="5000000" step="any" value="5000000" inputmode="decimal"></label>
+        </div>
+        <div class="explore-grid">
+          <section class="explore-card" aria-labelledby="range-title">
+            <h3 id="range-title">Property range</h3>
+            <div class="range-filter">
+              <label for="range-field">Measure<select id="range-field" class="control-input"><option value="living_area_sqft">Living area (sq ft)</option><option value="miles">Distance to campus (miles)</option><option value="year_built">Year built</option></select></label>
+              <span class="control-hint">Use either range sliders or number inputs.</span>
+              <div class="range-sliders"><label for="range-min">Minimum <input id="range-min" type="range"></label><label for="range-max">Maximum <input id="range-max" type="range"></label></div>
+              <label for="range-min-number">Minimum value<input id="range-min-number" class="control-input" type="number" step="any"></label>
+              <label for="range-max-number">Maximum value<input id="range-max-number" class="control-input" type="number" step="any"></label>
+            </div>
+          </section>
+          <section class="explore-card" aria-labelledby="features-title">
+            <h3 id="features-title">Home features</h3>
+            <div class="filters-grid">
+              <label class="control" for="filter-garage">Garage<select id="filter-garage" class="control-input"><option value="any">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select></label>
+              <label class="control" for="filter-basement">Basement<select id="filter-basement" class="control-input"><option value="any">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select></label>
+              <label class="control" for="filter-fireplace">Fireplace<select id="filter-fireplace" class="control-input"><option value="any">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select></label>
+            </div>
+          </section>
+        </div>
+        <div class="metric-grid" aria-live="polite">
+          <article class="metric-card"><p class="metric-label">Matching sales</p><p id="metric-count" class="metric-value">—</p></article>
+          <article class="metric-card"><p class="metric-label">Median sale price</p><p id="metric-price" class="metric-value">—</p></article>
+          <article class="metric-card"><p class="metric-label">Median days on market</p><p id="metric-dom" class="metric-value">—</p></article>
+          <article class="metric-card"><p class="metric-label">Median price / sq ft</p><p id="metric-pps" class="metric-value">—</p></article>
+        </div>
+        <div class="explore-grid">
+          <section class="explore-card" aria-labelledby="map-title">
+            <h3 id="map-title">Campus areas in the United States</h3>
+            <svg id="campus-map" viewBox="0 0 800 470" role="img" aria-label="Map of campus areas. Marker size represents matching sales count.">
+              <path class="land" d="M61 98 98 73 142 70 162 57 207 65 235 77 274 74 306 86 333 80 365 91 396 84 426 94 457 86 490 98 521 90 547 104 569 97 600 111 628 101 655 116 683 111 708 132 734 146 749 169 739 197 716 215 703 245 679 257 667 281 647 295 637 322 616 337 604 366 582 380 566 403 542 410 519 398 501 414 479 411 462 395 440 406 421 395 403 377 389 352 368 342 354 319 338 304 318 292 302 271 281 266 263 249 243 245 224 228 205 223 190 205 170 198 153 180 132 173 111 159 91 152 77 129Z" />
+              <g id="map-markers"></g>
+            </svg>
+            <p id="map-legend" class="map-legend">Marker size represents the number of matching sales. Select a marker to filter by campus area.</p>
+            <label class="control" for="map-campus">Select a campus area from the list<select id="map-campus" class="control-input"></select></label>
+          </section>
+          <section class="explore-card" aria-labelledby="compare-title">
+            <h3 id="compare-title">Compare two places</h3>
+            <div class="compare-selects"><label class="control" for="compare-a">First place<select id="compare-a" class="control-input"></select></label><label class="control" for="compare-b">Second place<select id="compare-b" class="control-input"></select></label></div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Metric</th><th id="compare-a-label" scope="col">First place</th><th id="compare-b-label" scope="col">Second place</th></tr></thead><tbody id="compare-table"></tbody></table></div>
+          </section>
+        </div>
+        <div class="share-controls"><button id="copy-view" class="action-button" type="button">Copy link to this view</button><span id="copy-status" class="map-legend" role="status"></span></div>
+        <section class="explore-card" aria-labelledby="sales-table-title" style="margin-top:18px">
+          <h3 id="sales-table-title">Matching sales</h3>
+          <div class="table-wrap"><table id="explore-table"><thead><tr>
+            <th scope="col" aria-sort="none"><button class="sort-button" data-sort="listing_id" type="button">Listing ID</button></th><th scope="col" aria-sort="none"><button class="sort-button" data-sort="cityKey" type="button">City</button></th><th scope="col" aria-sort="none"><button class="sort-button" data-sort="university" type="button">Campus area</button></th><th scope="col" aria-sort="none"><button class="sort-button" data-sort="sale_date" type="button">Sale date</button></th><th scope="col" aria-sort="none"><button class="sort-button" data-sort="price" type="button">Sale price</button></th><th scope="col" aria-sort="none"><button class="sort-button" data-sort="bedsValue" type="button">Beds</button></th><th scope="col" aria-sort="none"><button class="sort-button" data-sort="living_area_sqft" type="button">Living area</button></th><th scope="col" aria-sort="none"><button class="sort-button" data-sort="miles" type="button">Miles to campus</button></th>
+          </tr></thead><tbody id="explore-table-body"></tbody></table></div>
+          <p id="table-status" class="table-status" aria-live="polite"></p>
+        </section>
+      </section>
       <section id="question-1" class="section" aria-labelledby="q1-title">
         <header class="section-head"><div class="number" aria-hidden="true">1</div><h2 id="q1-title">Which city has the highest median sale price?</h2></header>
         <div class="question-layout">
@@ -213,8 +319,8 @@
         <header class="section-head"><div class="number" aria-hidden="true">2</div><h2 id="q2-title">Where does the mean sit furthest above the median?</h2></header>
         <div class="question-layout">
           <aside class="answer-panel"><p class="answer-label">Answer</p><p id="q2-answer" class="answer" aria-live="polite"></p></aside>
-          <div class="visual-panel"><p class="chart-title">Mean and median sale price by city · all rows, no price rule</p><div class="chart-scroll"><svg id="q2-chart" class="chart" role="img"></svg></div><p class="chart-note"><span class="legend-mean">■ Mean</span> &nbsp; <span class="legend-median">■ Median</span> &nbsp; Cities are ordered by mean above median, as a percent of the median.</p>
-            <div class="table-wrap"><table><thead><tr><th scope="col">City</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Mean above median</th></tr></thead><tbody id="q2-table"></tbody></table></div>
+          <div class="visual-panel"><p class="chart-title">Mean and median sale price by city · all rows, no price rule</p><div class="chart-scroll"><svg id="q2-chart" class="chart" role="img"></svg></div><p class="chart-note"><span class="legend-mean">● Mean</span> &nbsp; <span class="legend-median-point">○ Median</span> &nbsp; <span class="legend-key">━ Largest percentage gap</span> &nbsp; Sorted by mean above median as a percent of median; hover or focus a marker for its exact value.</p>
+            <div class="table-wrap"><table><thead><tr><th scope="col">City</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Gap (%)</th></tr></thead><tbody id="q2-table"></tbody></table></div>
           </div>
         </div>
       </section>
@@ -303,8 +409,9 @@
     </main>
 
     <aside class="source-note">
-      <p><strong>Price rules:</strong> Q1 includes sale prices from $10,000 through $5,000,000, inclusive. Q2 uses every row, including extreme or implausible prices; its mean can be pulled upward by a small number of high values.</p>
-      <p>Each city is a city-and-state pair. The dataset contains completed sales collected in March 2026; values are as reported by the collection source and have not been verified against county records. Read the <a href="docs/data_description_sheet.md">data description sheet</a>.</p>
+      <p><strong>Data and methods:</strong> Valid sale prices are $10,000–$5,000,000 inclusive. Q1, Q3's valid-price ranking, Q4–Q6, Q7, Q8, and Q10 use that rule. Q2 and Q9 use all rows as specified; Q3 also reports an all-row ranking. Q4 selects year from sale_date. Q5 and Q8 calculate days on market as contract_date minus list_date and omit rows missing either date. Q9 includes all rows with sale_date and preserves zero-count months.</p>
+      <p>Explore metrics and comparisons use the selected valid-price sales; days on market requires both dates, and price per square foot requires positive living area. Blank garage, basement, and fireplace values are Unknown. The property range can be living area, straight-line miles to campus, or year built. Repeated street addresses remain separate sales; listing_id is the row key.</p>
+      <p>Values are reported by the source and have not been verified against county records. Collected in March 2026 from completed sales in 14 U.S. college towns. Read the <a href="docs/data_description_sheet.md">data description sheet</a>.</p>
     </aside>
     <footer>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies.</footer>
   </div>
@@ -422,27 +529,28 @@
 
       function renderMeanMedianChart(data) {
         const svg = document.getElementById("q2-chart");
-        const width = 1120, left = 170, right = 375, top = 23, rowHeight = 36, bottom = 37;
+        const width = 900, left = 165, right = 24, top = 25, rowHeight = 32, bottom = 42;
         const plotWidth = width - left - right;
         const height = top + data.length * rowHeight + bottom;
         const max = Math.ceil(Math.max(...data.map((d) => d.mean)) / 100000) * 100000;
-        let out = [svgEl("title", {}, "Mean and median sale prices by city, using all sales")];
+        const largestGap = Math.max(...data.map((row) => row.gapPct));
+        let out = [svgEl("title", {}, "Connected mean and median sale-price markers by city, sorted by percentage gap")];
         for (let tick = 0; tick <= 4; tick += 1) {
           const value = max * tick / 4, x = left + plotWidth * tick / 4;
           out.push(`<line class="grid" x1="${x}" x2="${x}" y1="${top - 7}" y2="${height - bottom + 1}"/>`);
           out.push(`<text class="muted" x="${x}" y="${height - 10}" text-anchor="middle">${escapeHtml(money.format(value))}</text>`);
         }
         data.forEach((d, index) => {
-          const y = top + index * rowHeight;
-          const highlight = index === 0 ? "top-gap" : "mean-bar";
-          out.push(`<text x="${left - 12}" y="${y + 21}" text-anchor="end" ${index === 0 ? 'font-weight="750"' : ""}>${escapeHtml(d.city)}</text>`);
-          out.push(`<rect class="${highlight}" x="${left}" y="${y}" width="${plotWidth * d.mean / max}" height="13" rx="2"/>`);
-          out.push(`<rect class="median-bar" x="${left}" y="${y + 16}" width="${plotWidth * d.allMedian / max}" height="13" rx="2"/>`);
-          out.push(`<text x="${left + plotWidth + 13}" y="${y + 11}">Mean ${escapeHtml(money.format(d.mean))}</text>`);
-          out.push(`<text x="${left + plotWidth + 13}" y="${y + 27}">Median ${escapeHtml(money.format(d.allMedian))} · <tspan ${index === 0 ? 'class="top-gap" font-weight="750"' : 'class="muted"'}>+${pct.format(d.gapPct)}%</tspan></text>`);
+          const y = top + index * rowHeight + rowHeight / 2, isLeader = d.gapPct === largestGap;
+          const medianX = left + plotWidth * d.allMedian / max, meanX = left + plotWidth * d.mean / max;
+          const keyClass = isLeader ? " key" : "";
+          out.push(`<text x="${left - 12}" y="${y + 4}" text-anchor="end" ${isLeader ? 'font-weight="750"' : ""}>${escapeHtml(d.city)}</text>`);
+          out.push(`<line class="gap-line${keyClass}" x1="${medianX}" x2="${meanX}" y1="${y}" y2="${y}"/>`);
+          out.push(`<circle class="median-point${keyClass}" cx="${medianX}" cy="${y}" r="5.5" tabindex="0" aria-label="${escapeHtml(d.city)} median sale price ${money2.format(d.allMedian)}"><title>${escapeHtml(d.city)} median: ${money2.format(d.allMedian)}</title></circle>`);
+          out.push(`<circle class="mean-point${keyClass}" cx="${meanX}" cy="${y}" r="5.5" tabindex="0" aria-label="${escapeHtml(d.city)} mean sale price ${money2.format(d.mean)}"><title>${escapeHtml(d.city)} mean: ${money2.format(d.mean)}</title></circle>`);
         });
         svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-        svg.setAttribute("aria-label", `Paired bar chart of mean and median sale prices for ${data.length} cities, sorted by the percent the mean exceeds the median.`);
+        svg.setAttribute("aria-label", `Connected mean and median sale-price markers for ${data.length} cities, sorted from largest to smallest percentage gap. ${data.filter((row) => row.gapPct === largestGap).map((row) => row.city).join(", ")} has the largest gap highlighted in orange.`);
         svg.innerHTML = out.join("");
       }
 
@@ -473,6 +581,10 @@
             bedsValue: row.beds === "" ? NaN : Number(row.beds),
             tax: row.tax_annual_amount === "" ? NaN : Number(row.tax_annual_amount),
             miles: row.miles_to_campus === "" ? NaN : Number(row.miles_to_campus),
+            areaValue: row.living_area_sqft === "" ? NaN : Number(row.living_area_sqft),
+            yearBuiltValue: row.year_built === "" ? NaN : Number(row.year_built),
+            latitudeValue: row.latitude === "" ? NaN : Number(row.latitude),
+            longitudeValue: row.longitude === "" ? NaN : Number(row.longitude),
             sale: dateParts(row.sale_date),
             dom: list && contract ? (contract.timestamp - list.timestamp) / 86400000 : null
           };
@@ -746,6 +858,179 @@
         emptyChart(chartId, title, message);
       }
 
+      function initializeExplore(rows) {
+        const ids = ["filter-campus", "filter-city", "filter-year", "filter-beds", "filter-price-min", "filter-price-max", "range-field", "range-min", "range-max", "range-min-number", "range-max-number", "filter-garage", "filter-basement", "filter-fireplace", "map-campus", "compare-a", "compare-b", "copy-view", "copy-status", "map-markers", "map-legend", "metric-count", "metric-price", "metric-dom", "metric-pps", "explore-table-body", "table-status"];
+        const el = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+        const params = new URLSearchParams(window.location.search);
+        const cities = [...new Set(rows.map((row) => row.cityKey))].sort((a, b) => a.localeCompare(b));
+        const campuses = [...new Set(rows.map((row) => row.university))].sort((a, b) => a.localeCompare(b));
+        const years = [...new Set(rows.filter((row) => row.sale).map((row) => row.sale.year))].sort((a, b) => a - b);
+        const beds = [...new Set(rows.map((row) => row.bedsValue).filter(Number.isFinite))].sort((a, b) => a - b);
+        const allPlaces = [...cities.map((value) => `city|${value}`), ...campuses.map((value) => `campus|${value}`)];
+        const validOption = (select, value) => [...select.options].some((option) => option.value === String(value));
+        const selectAll = (id, values, param) => {
+          const node = document.getElementById(id);
+          node.innerHTML = `<option value="all">All</option>${values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("")}`;
+          const requested = params.get(param);
+          if (requested !== null && validOption(node, requested)) node.value = requested;
+          return node;
+        };
+        const campus = selectAll("filter-campus", campuses, "campus");
+        const city = selectAll("filter-city", cities, "city");
+        const year = selectAll("filter-year", years, "year");
+        const bedroom = selectAll("filter-beds", beds, "beds");
+        const mapCampus = document.getElementById("map-campus");
+        mapCampus.innerHTML = `<option value="all">All campus areas</option>${campuses.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("")}`;
+        if (validOption(mapCampus, campus.value) && campus.value !== "all") mapCampus.value = campus.value;
+        const compareA = document.getElementById("compare-a"), compareB = document.getElementById("compare-b");
+        const labelPlace = (value) => `${value.startsWith("city|") ? "City" : "Campus"}: ${value.slice(value.indexOf("|") + 1)}`;
+        for (const [node, param, fallback] of [[compareA, "a", allPlaces[0]], [compareB, "b", allPlaces[Math.min(cities.length, allPlaces.length - 1)] || allPlaces[0]]]) {
+          node.innerHTML = allPlaces.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(labelPlace(value))}</option>`).join("");
+          const requested = params.get(param);
+          if (requested && validOption(node, requested)) node.value = requested; else if (fallback) node.value = fallback;
+        }
+        const numberControls = ["filter-price-min", "filter-price-max"];
+        numberControls.forEach((id) => { const val = params.get(id === "filter-price-min" ? "pmin" : "pmax"); if (val !== null && Number.isFinite(Number(val))) document.getElementById(id).value = val; });
+        for (const id of ["filter-garage", "filter-basement", "filter-fireplace"]) {
+          const value = params.get(id.replace("filter-", ""));
+          if (value && validOption(document.getElementById(id), value)) document.getElementById(id).value = value;
+        }
+        const rangeField = document.getElementById("range-field");
+        if (params.has("range") && validOption(rangeField, params.get("range"))) rangeField.value = params.get("range");
+        const getRangeValues = () => rows.map((row) => rangeField.value === "miles" ? row.miles : rangeField.value === "year_built" ? row.yearBuiltValue : row.areaValue).filter(Number.isFinite);
+        const setRangeBounds = (useUrl = true) => {
+          const values = getRangeValues();
+          const min = Math.min(...values), max = Math.max(...values);
+          for (const node of [el["range-min"], el["range-min-number"]]) { node.min = String(min); node.max = String(max); }
+          for (const node of [el["range-max"], el["range-max-number"]]) { node.min = String(min); node.max = String(max); }
+          el["range-min"].step = "any"; el["range-max"].step = "any";
+          const low = useUrl && params.has("rmin") ? Number(params.get("rmin")) : min, high = useUrl && params.has("rmax") ? Number(params.get("rmax")) : max;
+          el["range-min"].value = String(Number.isFinite(low) ? Math.max(min, Math.min(max, low)) : min);
+          el["range-max"].value = String(Number.isFinite(high) ? Math.max(min, Math.min(max, high)) : max);
+          el["range-min-number"].value = el["range-min"].value;
+          el["range-max-number"].value = el["range-max"].value;
+        };
+        setRangeBounds();
+        let sortKey = params.get("sort") || "sale_date", sortDirection = params.get("dir") === "asc" ? "asc" : "desc";
+        if (!["listing_id", "cityKey", "university", "sale_date", "price", "bedsValue", "living_area_sqft", "miles"].includes(sortKey)) sortKey = "sale_date";
+        function stateValues() {
+          return {
+            campus: campus.value, city: city.value, year: year.value, beds: bedroom.value,
+            pmin: el["filter-price-min"].value, pmax: el["filter-price-max"].value,
+            range: rangeField.value, rmin: el["range-min-number"].value, rmax: el["range-max-number"].value,
+            garage: document.getElementById("filter-garage").value, basement: document.getElementById("filter-basement").value, fireplace: document.getElementById("filter-fireplace").value,
+            a: compareA.value, b: compareB.value, sort: sortKey, dir: sortDirection
+          };
+        }
+        function writeUrl() {
+          const url = new URL(window.location.href);
+          for (const [key, value] of Object.entries(stateValues())) url.searchParams.set(key, value);
+          window.history.replaceState({}, "", url);
+        }
+        function getMatches() {
+          const minPrice = Number(el["filter-price-min"].value), maxPrice = Number(el["filter-price-max"].value);
+          const minRange = Number(el["range-min-number"].value), maxRange = Number(el["range-max-number"].value);
+          const allRangeValues = getRangeValues(), fullRange = minRange === Math.min(...allRangeValues) && maxRange === Math.max(...allRangeValues);
+          const featureFilter = (value, condition) => condition === "any" || (condition === "unknown" ? value === "" : value === condition);
+          return rows.filter((row) => {
+            const rangeValue = rangeField.value === "miles" ? row.miles : rangeField.value === "year_built" ? row.yearBuiltValue : row.areaValue;
+            return isValidPrice(row) && row.price >= minPrice && row.price <= maxPrice &&
+              (campus.value === "all" || row.university === campus.value) && (city.value === "all" || row.cityKey === city.value) &&
+              (year.value === "all" || row.sale?.year === Number(year.value)) && (bedroom.value === "all" || row.bedsValue === Number(bedroom.value)) &&
+              (Number.isFinite(rangeValue) ? rangeValue >= minRange && rangeValue <= maxRange : fullRange) &&
+              featureFilter(row.has_garage, document.getElementById("filter-garage").value) && featureFilter(row.has_basement, document.getElementById("filter-basement").value) && featureFilter(row.has_fireplace, document.getElementById("filter-fireplace").value);
+          });
+        }
+        function refreshMap(matching) {
+          const groups = groupBy(rows, (row) => row.university);
+          const counts = groupBy(matching, (row) => row.university);
+          const centers = [...groups.entries()].map(([name, group]) => {
+            const lat = group.map((row) => row.latitudeValue).filter(Number.isFinite), lon = group.map((row) => row.longitudeValue).filter(Number.isFinite);
+            return { name, lat: mean(lat), lon: mean(lon), count: counts.get(name)?.length || 0 };
+          });
+          const peak = Math.max(1, ...centers.map((point) => point.count));
+          el["map-markers"].innerHTML = centers.map((point) => {
+            const x = 68 + (point.lon + 125) / 60 * 665, y = 61 + (50 - point.lat) / 27 * 343;
+            const radius = 5 + 16 * Math.sqrt(point.count / peak), selected = campus.value === point.name;
+            return `<circle class="campus-marker" cx="${x}" cy="${y}" r="${radius}" tabindex="0" role="button" data-campus="${escapeHtml(point.name)}" aria-label="${escapeHtml(point.name)}: ${number.format(point.count)} matching sales${selected ? ", selected" : ""}"><title>${escapeHtml(point.name)} · ${number.format(point.count)} matching sales</title></circle>`;
+          }).join("");
+          el["map-legend"].textContent = `${number.format(matching.length)} matching sales across ${centers.filter((point) => point.count > 0).length} campus areas; marker size scales with count.`;
+          el["map-markers"].querySelectorAll(".campus-marker").forEach((marker) => {
+            const choose = () => { campus.value = marker.dataset.campus; mapCampus.value = campus.value; update(); };
+            marker.addEventListener("click", choose);
+            marker.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(); } });
+          });
+        }
+        function refreshMetrics(matching) {
+          const prices = matching.map((row) => row.price), dom = matching.filter((row) => row.dom !== null).map((row) => row.dom);
+          const pps = matching.filter((row) => Number.isFinite(row.areaValue) && row.areaValue > 0).map((row) => row.price / row.areaValue);
+          el["metric-count"].textContent = number.format(matching.length);
+          el["metric-price"].textContent = prices.length ? money2.format(median(prices)) : "No matches";
+          el["metric-dom"].textContent = dom.length ? fmtDay(median(dom)) : "No dated sales";
+          el["metric-pps"].textContent = pps.length ? `${money2.format(median(pps))}/sq ft` : "No area data";
+        }
+        function refreshComparison(matching) {
+          const compute = (value) => {
+            const [type, name] = value.split("|");
+            const group = matching.filter((row) => type === "city" ? row.cityKey === name : row.university === name);
+            const prices = group.map((row) => row.price), dom = group.filter((row) => row.dom !== null).map((row) => row.dom);
+            const pps = group.filter((row) => Number.isFinite(row.areaValue) && row.areaValue > 0).map((row) => row.price / row.areaValue);
+            const miles = group.map((row) => row.miles).filter(Number.isFinite);
+            return { label: labelPlace(value), count: group.length, price: prices.length ? money2.format(median(prices)) : "—", dom: dom.length ? fmtDay(median(dom)) : "—", pps: pps.length ? `${money2.format(median(pps))}/sq ft` : "—", miles: miles.length ? `${decimal.format(median(miles))} mi` : "—" };
+          };
+          const a = compute(compareA.value), b = compute(compareB.value);
+          document.getElementById("compare-a-label").textContent = a.label;
+          document.getElementById("compare-b-label").textContent = b.label;
+          makeTable("compare-table", [["Matching sales", number.format(a.count), number.format(b.count)], ["Median sale price", a.price, b.price], ["Median days on market", a.dom, b.dom], ["Median price / sq ft", a.pps, b.pps], ["Median distance to campus", a.miles, b.miles]].map((values) => `<tr><th scope="row">${values[0]}</th><td>${values[1]}</td><td>${values[2]}</td></tr>`));
+        }
+        function refreshTable(matching) {
+          const keyOf = (row) => sortKey === "sale_date" ? row.sale?.timestamp ?? -Infinity : sortKey === "price" ? row.price : sortKey === "bedsValue" ? row.bedsValue : sortKey === "living_area_sqft" ? row.areaValue : sortKey === "miles" ? row.miles : row[sortKey];
+          const sorted = [...matching].sort((a, b) => {
+            const av = keyOf(a), bv = keyOf(b), direction = sortDirection === "asc" ? 1 : -1;
+            if (typeof av === "number" && typeof bv === "number") return (av - bv) * direction || a.listing_id.localeCompare(b.listing_id);
+            return String(av ?? "").localeCompare(String(bv ?? "")) * direction || a.listing_id.localeCompare(b.listing_id);
+          });
+          const display = sorted.slice(0, 250);
+          el["explore-table-body"].innerHTML = display.map((row) => `<tr><td>${escapeHtml(row.listing_id)}</td><td>${escapeHtml(row.cityKey)}</td><td>${escapeHtml(row.university)}</td><td>${row.sale ? `${row.sale.year}-${String(row.sale.month).padStart(2, "0")}-${String(row.sale.day).padStart(2, "0")}` : "Unknown"}</td><td>${money2.format(row.price)}</td><td>${Number.isFinite(row.bedsValue) ? number.format(row.bedsValue) : "Unknown"}</td><td>${Number.isFinite(row.areaValue) ? number.format(row.areaValue) : "Unknown"}</td><td>${Number.isFinite(row.miles) ? decimal.format(row.miles) : "Unknown"}</td></tr>`).join("");
+          document.getElementById("table-status").textContent = sorted.length ? `Showing ${number.format(display.length)} of ${number.format(sorted.length)} matching sales. Click a heading to sort; current sort: ${sortKey.replaceAll("_", " ")} ${sortDirection === "asc" ? "ascending" : "descending"}.` : "No sales match these filters. Adjust the controls to see results.";
+          document.querySelectorAll("#explore-table thead th").forEach((th) => {
+            const button = th.querySelector("button"), key = button?.dataset.sort;
+            th.setAttribute("aria-sort", key === sortKey ? (sortDirection === "asc" ? "ascending" : "descending") : "none");
+            if (button) button.textContent = `${button.dataset.label || button.textContent.replace(/[ ↑↓]$/, "")}${key === sortKey ? sortDirection === "asc" ? " ↑" : " ↓" : ""}`;
+          });
+        }
+        function update() {
+          if (campus.value !== mapCampus.value) mapCampus.value = campus.value;
+          const matching = getMatches();
+          writeUrl(); refreshMetrics(matching); refreshMap(matching); refreshComparison(matching); refreshTable(matching);
+        }
+        for (const id of ["filter-campus", "filter-city", "filter-year", "filter-beds", "filter-price-min", "filter-price-max", "filter-garage", "filter-basement", "filter-fireplace", "map-campus", "compare-a", "compare-b"]) {
+          document.getElementById(id).addEventListener("input", () => { if (id === "map-campus") campus.value = mapCampus.value; update(); });
+          document.getElementById(id).addEventListener("change", () => { if (id === "map-campus") campus.value = mapCampus.value; update(); });
+        }
+        rangeField.addEventListener("change", () => { setRangeBounds(false); update(); });
+        const syncRangeInputs = (changed) => {
+          if (changed === "min" && Number(el["range-min-number"].value) > Number(el["range-max-number"].value)) el["range-max-number"].value = el["range-min-number"].value;
+          if (changed === "max" && Number(el["range-max-number"].value) < Number(el["range-min-number"].value)) el["range-min-number"].value = el["range-max-number"].value;
+          el["range-min"].value = el["range-min-number"].value;
+          el["range-max"].value = el["range-max-number"].value;
+          update();
+        };
+        el["range-min"].addEventListener("input", () => { el["range-min-number"].value = el["range-min"].value; syncRangeInputs("min"); });
+        el["range-max"].addEventListener("input", () => { el["range-max-number"].value = el["range-max"].value; syncRangeInputs("max"); });
+        el["range-min-number"].addEventListener("input", () => syncRangeInputs("min"));
+        el["range-max-number"].addEventListener("input", () => syncRangeInputs("max"));
+        document.querySelectorAll("#explore-table .sort-button").forEach((button) => {
+          button.dataset.label = button.textContent;
+          button.addEventListener("click", () => { sortDirection = sortKey === button.dataset.sort && sortDirection === "asc" ? "desc" : "asc"; sortKey = button.dataset.sort; update(); });
+        });
+        el["copy-view"].addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(window.location.href); el["copy-status"].textContent = "Link copied."; }
+          catch { el["copy-status"].textContent = "Copy was blocked by this browser. Copy the page URL from the address bar."; }
+        });
+        update();
+      }
+
       function updateQ7(rows) {
         const bedrooms = Number(document.getElementById("q7-beds").value);
         const matching = rows.filter((row) => isValidPrice(row) && row.bedsValue === bedrooms);
@@ -848,12 +1133,13 @@
 
         const largestGap = q2[0].gapPct;
         const gapLeaders = q2.filter((row) => row.gapPct === largestGap);
-        document.getElementById("q2-answer").innerHTML = gapLeaders.length === 1
-          ? `<strong>${escapeHtml(gapLeaders[0].city)}</strong> leads: its mean of <strong>${money.format(gapLeaders[0].mean)}</strong> is <strong>${pct.format(gapLeaders[0].gapPct)}%</strong> above its median of <strong>${money.format(gapLeaders[0].allMedian)}</strong>. The gap is driven by <strong>${number.format(gapLeaders[0].overFiveMillion)}</strong> sales above $5 million, including the highest at <strong>${money.format(gapLeaders[0].max)}</strong>; the data description flags such prices as implausible, and they affect the mean much more than the median.`
-          : `Largest-gap tie: ${gapLeaders.map((row) => `<strong>${escapeHtml(row.city)}</strong> (mean ${money.format(row.mean)}, median ${money.format(row.allMedian)}, gap ${pct.format(row.gapPct)}%)`).join("; ")}. These means use every row, so extreme prices are retained.`;
+        const leaderValues = gapLeaders.map((row) => `<strong>${escapeHtml(row.city)}</strong>: mean <strong>${money2.format(row.mean)}</strong>, median <strong>${money2.format(row.allMedian)}</strong>, gap <strong>${fmtPercent(row.gapPct)}</strong>`).join("; ");
+        const leaderCauses = gapLeaders.map((row) => `${number.format(row.overFiveMillion)} sales above $5 million (highest <strong>${money.format(row.max)}</strong>)`).join("; ");
+        document.getElementById("q2-answer").innerHTML = `${gapLeaders.length > 1 ? "Largest-gap tie" : "Largest gap"}: ${leaderValues}. The high-price tail—${leaderCauses}—pulls the mean upward.`;
 
-        document.getElementById("q2-table").innerHTML = q2.map((d, index) => `<tr${index === 0 ? ' class="leader"' : ""}><td>${escapeHtml(d.city)}</td><td>${money.format(d.mean)}</td><td>${money.format(d.allMedian)}</td><td>+${pct.format(d.gapPct)}%</td></tr>`).join("");
+        document.getElementById("q2-table").innerHTML = q2.map((d) => `<tr${d.gapPct === largestGap ? ' class="leader"' : ""}><td>${escapeHtml(d.city)}</td><td>${money2.format(d.mean)}</td><td>${money2.format(d.allMedian)}</td><td>${fmtPercent(d.gapPct)}</td></tr>`).join("");
         renderStaticQuestions(rows);
+        initializeExplore(rows);
         initializeInteractiveQuestions(rows);
         document.getElementById("loading").hidden = true;
         document.getElementById("report").hidden = false;
