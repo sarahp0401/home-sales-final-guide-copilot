@@ -925,7 +925,8 @@
         function writeUrl() {
           const url = new URL(window.location.href);
           for (const [key, value] of Object.entries(stateValues())) url.searchParams.set(key, value);
-          window.history.replaceState({}, "", url);
+          try { window.history.replaceState({}, "", url); }
+          catch (error) { if (error.name !== "SecurityError") throw error; }
         }
         function getMatches() {
           const minPrice = Number(el["filter-price-min"].value), maxPrice = Number(el["filter-price-max"].value);
@@ -1145,13 +1146,39 @@
         document.getElementById("report").hidden = false;
       }
 
-      fetch(csvPath).then((response) => {
-        if (!response.ok) throw new Error(`Could not load the sales CSV: HTTP ${response.status} at ${response.url || csvPath}.`);
-        return response.text();
-      }).then(parseCsv).then(renderAll).catch((error) => {
+      async function readSales(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const rows = parseCsv(await response.text());
+        if (!rows.length) throw new Error("The CSV contains no sales.");
+        return rows;
+      }
+
+      async function loadSales() {
+        try {
+          return await readSales(csvPath);
+        } catch (error) {
+          const problem = `Could not load ${csvPath} (${error.message}).`;
+          if (location.protocol !== "codex-sandbox:") throw new Error(problem);
+
+          const notice = document.getElementById("error");
+          notice.hidden = false;
+          notice.textContent = problem + " Trying the repository CSV.";
+          const repositoryCsv = "https://raw.githubusercontent.com/sarahp0401/home-sales-final-guide-copilot/9bdb2cdbca8f04b5b054d423f8de2b2a2634824b/data/college_town_home_sales.csv";
+          try {
+            const rows = await readSales(repositoryCsv);
+            notice.textContent = problem + " The report is using the complete CSV from the repository.";
+            return rows;
+          } catch (fallbackError) {
+            throw new Error(`${problem} Repository fallback ${repositoryCsv} also failed (${fallbackError.message}).`);
+          }
+        }
+      }
+
+      loadSales().then(renderAll).catch((error) => {
         document.getElementById("loading").hidden = true;
         const alert = document.getElementById("error");
-        alert.textContent = `${error.message} Requested CSV: ${csvPath}`;
+        alert.textContent = error.message;
         alert.hidden = false;
       });
     })();

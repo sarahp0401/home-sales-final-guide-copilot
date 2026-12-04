@@ -30,3 +30,5 @@ College-town home sales dataset, version 1.0 (2026). University of Illinois-Delo
 ## Tools
 
 Built with HTML, CSS, JavaScript, and inline SVG charts. The page computes its values in the browser from the repository CSV; no precomputed analytical results are hardcoded.
+
+Codex sandbox previews first request the same relative CSV as GitHub Pages. If the preview omits the data directory, it displays the load error and retries with the complete CSV pinned to repository revision `9bdb2cd`. Update that revision if the dataset changes.
