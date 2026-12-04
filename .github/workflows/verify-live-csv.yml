@@ -1,0 +1,21 @@
+name: Verify live report data
+on:
+  pull_request:
+    paths:
+      - index.html
+      - .github/workflows/verify-live-csv.yml
+
+permissions:
+  contents: read
+
+jobs:
+  published-csv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: Compare the published CSV with the base branch
+        run: |
+          curl --fail --location --retry 3 https://sarahp0401.github.io/home-sales-final-guide-copilot/data/college_town_home_sales.csv --output "$RUNNER_TEMP/live.csv"
+          cmp data/college_town_home_sales.csv "$RUNNER_TEMP/live.csv"
