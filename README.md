@@ -27,6 +27,13 @@ Repeated street addresses are retained. `listing_id` is the key for each sale. V
 
 College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
 
+## How it was built
+
+This report was built with HTML, CSS, and JavaScript. The page calculates its results from the included home sales CSV.
+
+- Coding agent: ChatGPT Codex Cloud
+- Model: ChatGPT Luna Medium
+
 ## Tools
 
 Built with HTML, CSS, JavaScript, and inline SVG charts. The page computes its values in the browser from the repository CSV; no precomputed analytical results are hardcoded.
