@@ -69,3 +69,7 @@ Retain Q1–Q10 navigation, add loading and no-results states, and make the brow
 ## Codex sandbox CSV loading
 
 Added a sandbox-only retry using the full CSV at a pinned repository revision. The report identifies the failed request and fallback source. The repository-root preview and remote fallback both returned files identical to the checked-in CSV. Direct access to the published Pages host was blocked by the environment's network policy.
+
+## Sortable results and methods navigation
+
+Added direct links, sortable column indicators, and pagination for every matching sale. Moved methods into a labeled section and documented the eligible records for each metric. Chromium verified ascending and descending order in all eight columns, navigation to the second page, and no page overflow at 390 pixels. The PR workflow also exercises price sorting on the published site.
