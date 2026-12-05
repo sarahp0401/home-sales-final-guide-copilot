@@ -19,3 +19,22 @@ jobs:
         run: |
           curl --fail --location --retry 3 https://sarahp0401.github.io/home-sales-final-guide-copilot/data/college_town_home_sales.csv --output "$RUNNER_TEMP/live.csv"
           cmp data/college_town_home_sales.csv "$RUNNER_TEMP/live.csv"
+      - name: Check the published sales table in Chrome
+        run: |
+          python -m pip install playwright
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch(channel="chrome")
+              page = browser.new_page()
+              page.goto("https://sarahp0401.github.io/home-sales-final-guide-copilot/", wait_until="domcontentloaded")
+              prices = page.locator("#explore-table-body td:nth-child(5)")
+              prices.first.wait_for()
+              button = page.locator('button[data-sort="price"]')
+              for direction in ("ascending", "descending"):
+                  button.click()
+                  assert button.locator("..").get_attribute("aria-sort") == direction
+                  values = [float(v.replace("$", "").replace(",", "")) for v in prices.all_text_contents()]
+                  assert values == sorted(values, reverse=direction == "descending")
+              browser.close()
+          PY
