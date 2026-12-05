@@ -251,7 +251,7 @@
       <p class="dek">Ten data views of sale prices, time on market, property taxes, and campus proximity across college towns.</p>
       <nav class="question-nav" aria-label="Report navigation">
         <a href="#question-1">Q1</a><a href="#question-2">Q2</a><a href="#question-3">Q3</a><a href="#question-4">Q4</a><a href="#question-5">Q5</a><a href="#question-6">Q6</a><a href="#question-7">Q7</a><a href="#question-8">Q8</a><a href="#question-9">Q9</a><a href="#question-10">Q10</a>
-        <a href="#sortable-results">Sortable table</a><a href="#data-methods">Data and methods</a>
+        <a href="#insights">Insights</a><a href="#sortable-results">Sortable table</a><a href="#data-methods">Data and methods</a>
       </nav>
       <p id="loading" class="loading" role="status">Loading and calculating from the sales data…</p>
       <p id="error" class="error" role="alert" hidden></p>
@@ -322,6 +322,14 @@
           <button type="button" id="previous-sales">Previous page</button> <button type="button" id="next-sales">Next page</button>
         </section>
       </section>
+      <section id="insights" class="section explore-section" aria-labelledby="insights-heading">
+        <h2 id="insights-heading">Insights</h2>
+        <div class="methods-grid">
+          <article class="explore-card"><h3>P1 · Home size and campus distance</h3><p id="insight-size"></p></article>
+          <article class="explore-card"><h3>P2 · Summer and winter closings</h3><p id="insight-season"></p></article>
+        </div>
+      </section>
+
       <section id="question-1" class="section" aria-labelledby="q1-title">
         <header class="section-head"><div class="number" aria-hidden="true">1</div><h2 id="q1-title">Which city has the highest median sale price?</h2></header>
         <div class="question-layout">
@@ -1183,6 +1191,33 @@
         updateQ7(rows); updateQ8(rows); updateQ9(rows); updateQ10(rows);
       }
 
+      function renderInsights(rows) {
+        const valid = rows.filter(isValidPrice);
+        const measured = valid.filter(row => Number.isFinite(row.miles) && Number.isFinite(row.areaValue) && row.areaValue > 0);
+        const near = measured.filter(row => row.miles <= 1);
+        const farther = measured.filter(row => row.miles > 1);
+        const sizeNote = document.getElementById("insight-size");
+        if (near.length && farther.length) {
+          const nearSize = median(near.map(row => row.areaValue));
+          const farSize = median(farther.map(row => row.areaValue));
+          const difference = farSize - nearSize;
+          const comparison = difference === 0 ? "the same size" : `${number.format(Math.abs(difference))} sq ft ${difference > 0 ? "smaller" : "larger"}`;
+          sizeNote.textContent = `Across all campus areas, among sales priced from $10,000 through $5,000,000 with positive reported living area, the ${number.format(near.length)} homes within one mile of campus had a median living area of ${number.format(nearSize)} sq ft. The ${number.format(farther.length)} homes farther away had a median of ${number.format(farSize)} sq ft. In this pool of sales, the typical home sold within a mile of campus was ${comparison}.`;
+        } else {
+          sizeNote.textContent = "Both distance groups need sales with a reported living area to compare home sizes.";
+        }
+
+        const year = 2025;
+        const dated = valid.filter(row => row.sale?.year === year);
+        const summer = dated.filter(row => [6, 7, 8].includes(row.sale.month)).length;
+        const winter = dated.filter(row => [1, 2, 12].includes(row.sale.month)).length;
+        const difference = summer - winter;
+        const seasonalGap = difference === 0 ? "the same number of" : `${number.format(Math.abs(difference))} ${difference > 0 ? "more" : "fewer"}`;
+        document.getElementById("insight-season").textContent = dated.length
+          ? `Across all campus areas in ${year}, ${number.format(summer)} sales priced from $10,000 through $5,000,000 closed in June, July, or August. January, February, and December of that same year accounted for ${number.format(winter)} closings in the same price range. Summer therefore saw ${seasonalGap} completed sales compared with those three winter months.`
+          : `No valid-price sales have a recorded closing date in ${year}.`;
+      }
+
       function renderAll(rawRows) {
         const rows = prepareRows(rawRows);
         const validCount = rawRows.filter((row) => Number(row.sale_price) >= 10000 && Number(row.sale_price) <= 5000000).length;
@@ -1206,6 +1241,7 @@
 
         document.getElementById("q2-table").innerHTML = q2.map((d) => `<tr${d.gapPct === largestGap ? ' class="leader"' : ""}><td>${escapeHtml(d.city)}</td><td>${money2.format(d.mean)}</td><td>${money2.format(d.allMedian)}</td><td>${fmtPercent(d.gapPct)}</td></tr>`).join("");
         renderStaticQuestions(rows);
+        renderInsights(rows);
         initializeExplore(rows);
         initializeInteractiveQuestions(rows);
         document.getElementById("loading").hidden = true;
