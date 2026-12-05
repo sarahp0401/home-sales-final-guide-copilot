@@ -77,3 +77,7 @@ Added direct links, sortable column indicators, and pagination for every matchin
 ## Methods panels
 
 Split Data and methods into six visible panels. Price and geographic counts use the full CSV and remain independent of Explore selections. Added the requested Sortable table link and extended the published-site check to use both navigation links.
+
+## Insights
+
+Added linked P1 and P2 notes on living area by campus distance and summer versus winter closings in 2025. Both use the full CSV and the report’s valid-price rule. Checked the counts and medians independently and followed the Insights link in Chromium to confirm both headings and notes rendered alongside all ten populated questions.
