@@ -32,7 +32,7 @@ College-town home sales dataset, version 1.0 (2026). University of Illinois-Delo
 This report was built with HTML, CSS, and JavaScript. The page calculates its results from the included home sales CSV.
 
 - Coding agent: ChatGPT Codex Cloud
-- Model: ChatGPT Luna Medium
+- Model: ChatGPT Luna Medium + ChatGPT 6.2 Astra Medium
 
 ## Tools
 
