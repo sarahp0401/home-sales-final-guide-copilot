@@ -73,3 +73,7 @@ Added a sandbox-only retry using the full CSV at a pinned repository revision. T
 ## Sortable results and methods navigation
 
 Added direct links, sortable column indicators, and pagination for every matching sale. Moved methods into a labeled section and documented the eligible records for each metric. Chromium verified ascending and descending order in all eight columns, navigation to the second page, and no page overflow at 390 pixels. The PR workflow also exercises price sorting on the published site.
+
+## Methods panels
+
+Split Data and methods into six visible panels. Price and geographic counts use the full CSV and remain independent of Explore selections. Added the requested Sortable table link and extended the published-site check to use both navigation links.
