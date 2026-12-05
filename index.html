@@ -184,6 +184,11 @@
     tbody tr.leader td:last-child, td.key-data { color: var(--accent-deep); font-weight: 750; }
     tbody tr.changed td:last-child { color: var(--accent-deep); font-weight: 700; }
     .empty-chart { fill: var(--muted); font-size: 14px; }
+    #data-methods { margin-top: 24px; }
+    .methods-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 14px; margin-top: 16px; }
+    .methods-grid p { margin: 0; }
+    .methods-grid p + p { margin-top: .7em; }
+    .methods-grid strong { color: var(--accent-deep); }
     .source-note { margin-top: 32px; padding: 22px 2px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
     .source-note p { max-width: 920px; margin: 0 0 10px; }
     footer { margin-top: 24px; color: var(--muted); font-size: .78rem; }
@@ -246,7 +251,7 @@
       <p class="dek">Ten data views of sale prices, time on market, property taxes, and campus proximity across college towns.</p>
       <nav class="question-nav" aria-label="Report navigation">
         <a href="#question-1">Q1</a><a href="#question-2">Q2</a><a href="#question-3">Q3</a><a href="#question-4">Q4</a><a href="#question-5">Q5</a><a href="#question-6">Q6</a><a href="#question-7">Q7</a><a href="#question-8">Q8</a><a href="#question-9">Q9</a><a href="#question-10">Q10</a>
-        <a href="#sortable-results">Sortable results table</a><a href="#data-methods">Data and methods</a>
+        <a href="#sortable-results">Sortable table</a><a href="#data-methods">Data and methods</a>
       </nav>
       <p id="loading" class="loading" role="status">Loading and calculating from the sales data…</p>
       <p id="error" class="error" role="alert" hidden></p>
@@ -420,11 +425,37 @@
 
     <section id="data-methods" class="section explore-section" aria-labelledby="methods-heading">
       <h2 id="methods-heading">Data and methods</h2>
-      <p><cite>College-town home sales dataset</cite>, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026. <a href="docs/data_description_sheet.md">Dataset description</a>.</p>
-      <p>Each listing_id identifies one completed sale. Repeated street addresses remain separate sales. A city combines city and state. Campus area comes from the university column.</p>
-      <p>Valid prices include both endpoints from $10,000 through $5,000,000. Q1 and Q4–Q8 use valid prices, as does Q10. Q2 uses all prices, and Q3 ranks cities both ways. Q9 counts dated sales at any price and includes months with zero sales.</p>
-      <p>Sale year and month come from sale_date. Days on market counts calendar days from list_date to contract_date. Only sales with both dates contribute. Q4 compares annual medians and Q6 divides total annual tax by total price for the same sales, requiring tax above zero and below 10% of price.</p>
-      <p>Explore counts all matching valid-price sales and takes the median of their prices. Median days uses the dated subset described above. Median price per square foot uses each sale’s price divided by its positive living area. Median campus distance uses reported distances. A missing value excludes a sale only from metrics or filters that require it. Blank home features are Unknown.</p>
+      <div class="methods-grid">
+        <section class="explore-card">
+          <h3>Price rule</h3>
+          <p>Q1, Q4–Q8, and Q10 use sale prices from $10,000 through $5,000,000, including both endpoints. Q2 and Q9 use all rows without a price rule. Q9 needs a sale date to assign a month. Q3 shows both all-row and valid-price rankings.</p>
+          <p><strong id="methods-price-count"></strong></p>
+        </section>
+        <section class="explore-card">
+          <h3>Days on market</h3>
+          <p>Subtract list_date from contract_date to count calendar days from listing to contract. Only sales with both dates contribute. A missing date means unknown and is never counted as zero. Closing dates play no part in this calculation.</p>
+        </section>
+        <section class="explore-card">
+          <h3>Places and dates</h3>
+          <p>A city combines city and state. A campus area is the university field. Sale year and month come from sale_date. Sales missing that date are excluded from calculations by year or month.</p>
+          <p><strong id="methods-place-count"></strong></p>
+        </section>
+        <section class="explore-card">
+          <h3>Medians, ties, and small groups</h3>
+          <p>Unless a question calls for a mean, a typical value is the median. Sort the eligible values and take the middle one, or average the two middle values when the count is even. Every city or campus tied for a highest or lowest result is reported. Counts alongside group results show how many sales qualified, including small groups.</p>
+        </section>
+        <section class="explore-card">
+          <h3>Metric-specific rows</h3>
+          <p><b>Tax burden.</b> For valid-price sales with annual tax above zero and strictly below 10% of the sale price, divide total tax by total price from those same sales.</p>
+          <p><b>Price per square foot.</b> For matching valid-price sales with positive reported living area, divide each price by its square footage, then take the median.</p>
+          <p><b>Distance to campus.</b> Take the median of reported, nonnegative miles for matching valid-price sales. Q10 also applies the selected campus, maximum budget, and minimum bedrooms. Missing or invalid measurements are excluded from their metric.</p>
+        </section>
+        <section class="explore-card">
+          <h3>Dataset and source</h3>
+          <p><cite>College-town home sales dataset</cite>, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026.</p>
+          <p>Each listing_id identifies one completed sale. Repeated street addresses remain separate sales. <a href="docs/data_description_sheet.md">Read the data description sheet</a>.</p>
+        </section>
+      </div>
     </section>
     <footer><a href="#methods-heading">Data and methods</a></footer>
   </div>
@@ -593,7 +624,7 @@
             price: Number(row.sale_price),
             bedsValue: row.beds === "" ? NaN : Number(row.beds),
             tax: row.tax_annual_amount === "" ? NaN : Number(row.tax_annual_amount),
-            miles: row.miles_to_campus === "" ? NaN : Number(row.miles_to_campus),
+            miles: row.miles_to_campus.trim() && Number(row.miles_to_campus) >= 0 ? Number(row.miles_to_campus) : NaN,
             areaValue: row.living_area_sqft === "" ? NaN : Number(row.living_area_sqft),
             yearBuiltValue: row.year_built === "" ? NaN : Number(row.year_built),
             latitudeValue: row.latitude === "" ? NaN : Number(row.latitude),
@@ -1155,6 +1186,12 @@
       function renderAll(rawRows) {
         const rows = prepareRows(rawRows);
         const validCount = rawRows.filter((row) => Number(row.sale_price) >= 10000 && Number(row.sale_price) <= 5000000).length;
+        document.getElementById("methods-price-count").textContent =
+          `${number.format(validCount)} of ${number.format(rows.length)} sales meet the price rule.`;
+        const cities = new Set(rows.map(row => row.cityKey));
+        const campuses = new Set(rows.map(row => row.university).filter(Boolean));
+        document.getElementById("methods-place-count").textContent =
+          `${number.format(cities.size)} cities and ${number.format(campuses.size)} campus areas in the full CSV.`;
         const groups = aggregate(rawRows);
         const q1 = groups.filter((group) => group.valid.length).sort((a, b) => b.validMedian - a.validMedian || a.city.localeCompare(b.city));
         const q2 = [...groups].sort((a, b) => b.gapPct - a.gapPct || a.city.localeCompare(b.city));

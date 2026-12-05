@@ -30,6 +30,9 @@ jobs:
               page.goto("https://sarahp0401.github.io/home-sales-final-guide-copilot/", wait_until="domcontentloaded")
               prices = page.locator("#explore-table-body td:nth-child(5)")
               prices.first.wait_for()
+              for section_id in ("data-methods", "sortable-results"):
+                  page.locator(f'a[href="#{section_id}"]').first.click()
+                  assert page.locator(f"#{section_id}").is_visible()
               button = page.locator('button[data-sort="price"]')
               for direction in ("ascending", "descending"):
                   button.click()
